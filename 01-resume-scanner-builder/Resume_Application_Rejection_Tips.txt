@@ -1,0 +1,62 @@
+REFERENCE ONLY. This is the starter list for Mode 4 (Rejection Analysis). Add your own patterns as you learn them. Tips 5 and 6 apply only if your resume uses a Professional Summary (Manifesto Section 7E, Option 2). Tip 14 applies to the Skills section. Tip 16 applies to any field with named internal programs.
+
+Application Rejection Tips & Guidance
+
+1. Match the JD's verbs, not just its nouns.
+Keyword overlap on nouns (strategy, roadmap, cross-functional) can be high while still missing the role, because the verb underneath tells you the actual job: analyst vs. operator vs. builder vs. communicator. Before building, separate "what nouns does this JD use" from "what is this person actually doing day to day." A resume can pass an ATS keyword scan and still read as the wrong type of professional to a human.
+
+2. Identify the rarest hard requirement and lead with it.
+Every JD has a list of "day one" requirements. Some are common (most applicants can claim them) and one or two are usually rare (fewer applicants can actually back them up). The rare, hard-to-fake requirement is the highest-signal thing on the page and should anchor the top bullet of the strongest employer block, regardless of which job in the work history it naturally lives in.
+
+3. Mirror distinctive phrases exactly, and give them their own bullet.
+Every JD has a few sentences that aren't generic posting boilerplate, specific, slightly unusual phrasing that signals what the hiring manager actually cares about. When a phrase that specific exists, it should open a bullet or be the whole bullet, not get buried as a clause inside an unrelated sentence.
+
+4. Front-load every bullet with the result, not the process.
+Bullets should lead with the outcome or the named skill in the first clause, with explanation trailing after. A recruiter doing a 30-second skim reads the first few words of each bullet, not the whole thing.
+
+5. (Only if you use a summary.) Make the summary's first proof point match the claimed title.
+If the summary opens by claiming a specific role or identity, the very next thing it proves should be from that same lane, not from an adjacent job function.
+
+6. (Only if you use a summary.) End the summary on a completed claim, not a hedge.
+In-progress credentials are fine to include but shouldn't be the last thing the reader sees. Closing the summary on a future-state item softens the landing right when it should be hitting hardest.
+
+7. Treat the "required on day one" list as a build-time checklist, not just a pass/skip gate.
+After deciding to build, go back through the required-quals list and confirm each item has a visible, front-loaded bullet, not just a technically-present one buried deep in the document.
+
+8. Before shipping, do a phrase-level side-by-side against the JD.
+Pull the 2-3 most distinctive phrases directly from the JD and check exactly where, or whether, they appear in the resume. A fast mechanical gut-check for both ATS-matching gaps and "did this actually read like it understood the role" gaps.
+
+9. When two postings from the same company look similar, treat them as fully different JDs.
+Similar titles or shared employer branding can tempt you into reusing one resume with just a different cover letter. If the core verbs and KPI categories differ between postings, the resume needs its own tailoring pass for each.
+
+10. The cover letter can't compensate for a resume that doesn't back up its claims.
+Whatever theme a cover letter is built around needs to show up clearly and repeatedly in the resume itself. A recruiter or ATS scores the resume first.
+
+11. Check tool lists in the order the JD lists them.
+JDs often list required tools in priority order. A missing first-named tool while a lower-priority tool is present is a visible, checkable gap.
+
+12. Distinguish internal collaboration from external partner/stakeholder management.
+"Partnered with engineering and legal" and "managed external partner relationships" can look similar in a bullet but signal different work. Be precise about which one each bullet is actually describing.
+
+13. Map every named KPI category in the JD to an actual bullet.
+When a JD names specific measurement categories (adoption, efficiency, satisfaction, ROI, customer impact), confirm at least one bullet maps cleanly to each category, not just that a metric exists somewhere.
+
+14. Don't let the Competencies/Skills section claim things the bullets don't prove.
+Every category header in the Skills section should be traceable to at least one bullet that actually demonstrates it. A skills section broader than the experience underneath it reads as inflated rather than impressive.
+
+15. Watch for project/program code names that only make sense in their original sector.
+Internal program names should generally be translated or made generic in cross-sector resumes, even when the surrounding language is properly translated, the literal proper noun itself should usually be removed.
+
+16. Never name a specific program by title when applying to a different named program at the same company, especially where confidentiality matters.
+Real accomplishments tied to one named program should be described by function and outcome, not by program name, when the target posting is for a different named program. This is a judgment signal, not just a tailoring nicety.
+
+17. When a JD names a specific technical domain or capability area, treat its absence from the Data Bank as a real gap, not something to paper over with adjacent process language.
+Compliance and governance bullets are not substitutes for hands-on technical/engineering bullets when the role is asking for the latter. If the gap is real, the honest move is to flag it, not blend language to imply coverage that isn't there.
+
+18. Don't promote a "bonus" qualification into the resume's central thesis. If a JD explicitly separates "You Have" (required) from "Bonus Points" (preferred), the cover letter's opening hook and the resume's framing should be anchored in the required list. Bonus quals can be referenced, but building the entire narrative around something the JD itself flagged as optional is a sign the actual required-experience match is weaker than the application is presenting.
+
+19. Don't let a single keyword (e.g., "platform") get inserted into every bullet as a search-and-replace overlay. Mirroring JD language is good; mechanically threading one word through every single bullet regardless of fit starts to read as keyword stuffing rather than genuine alignment, and can flatten distinct accomplishments into sounding repetitive.
+
+20. Check for named requirements with no soft-skill bridge available. "Mentoring," "coaching," or "developing others" are common TPM/EM requirements. If the Data Bank has no accomplishment bullet for this, even though it's listed as a general skill, that's a real, checkable gap, not a phrasing problem. Either source a real bullet for it or flag the gap honestly rather than letting the requirement go unaddressed.
+
+21. When a bullet is recast into a new domain's language, check whether the underlying Data Bank entry actually supports the new claim, not just the new vocabulary. Swapping "operational team" for "product delivery functions" changes the meaning of the accomplishment, not just its phrasing. If a recruiter or interviewer asks a direct follow-up about the recast claim, the answer needs to hold up as the same accomplishment, just retranslated, not as a different accomplishment in disguise. This is the single highest-risk move in the entire build process because it's invisible on paper and immediately visible in a live conversation.

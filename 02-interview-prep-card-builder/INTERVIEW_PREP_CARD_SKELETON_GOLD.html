@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[COMPANY] | [ROLE] | [YOUR NAME]</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ── CHANGE THESE 4 VALUES TO COMPANY BRAND COLOR ──────────────────
+     Find the company's primary hex color. Example values:
+     RTX/Collins:  #1a5ea8 / #4d8fd4 / rgba(26,94,168,0.3)
+     Lockheed:     #1f5ca8 / #4a8fd4 / rgba(31,92,168,0.3)
+     Raytheon:     #e8001d / #ff4d5e / rgba(232,0,29,0.3)
+     Amazon:       #ff9900 / #ffb84d / rgba(255,153,0,0.3)
+     Anduril:      #1afe49 / #60ff8a / rgba(26,254,73,0.3)
+     Palantir:     #7b68ee / #9d8fff / rgba(123,104,238,0.3)
+     Research the current brand color at build time if not listed. */
+  :root {
+    --bg: #09090f;
+    --card: #111118;
+    --card-2: #16161f;
+    --accent: #6c63ff;                      /* CHANGE */
+    --accent-2: #9d96ff;                    /* CHANGE: lighter */
+    --accent-glow: rgba(108,99,255,0.15);   /* CHANGE: accent at 0.15 alpha */
+    --border-accent: rgba(108,99,255,0.3);  /* CHANGE: accent at 0.3 alpha */
+    --text: #e8e8f0;
+    --dim: #a0a0b8;
+    --gold: #ffc857;
+    --gold-dim: rgba(255,200,87,0.15);
+    --success: #3ecf8e;
+    --danger: #ff6b6b;
+    --border: rgba(255,255,255,0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 1.65; padding-bottom: 120px; }
+
+  /* HEADER, one line, plain, plus the answer timer pill on the right.
+     Everything that used to live in badges (date, interviewer, comp,
+     remote/onsite) lives in the Live tab and the Essentials Strip. */
+  .site-header { background: linear-gradient(135deg,#08080f 0%,#0d1420 100%); border-bottom: 1px solid var(--border-accent); padding: 12px 16px; position: sticky; top: 0; z-index: 100; }
+  .header-inner { max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .header-left { min-width: 0; }
+  .header-left h1 { font-family: 'Bebas Neue', sans-serif; font-size: 1.55rem; letter-spacing: 2px; line-height: 1; }
+  .header-left h1 span { color: var(--accent-2); }
+  .header-left .subtitle { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--dim); letter-spacing: 0.3px; margin-top: 3px; }
+
+  /* ANSWER TIMER, header pill, every tab. Click or press T: starts
+     counting up from 0:00; click again stops and resets. Turns gold at
+     60s and red at 90s, the top of the STAR answer window. */
+  .timer-pill { font-family: 'DM Mono', monospace; font-size: 0.78rem; letter-spacing: 0.5px; color: var(--dim); background: #0d0d1a; border: 1px solid var(--border-accent); border-radius: 20px; padding: 5px 12px; cursor: pointer; user-select: none; white-space: nowrap; }
+  .timer-pill.running { color: var(--success); border-color: rgba(62,207,142,0.5); }
+  .timer-pill.warn { color: var(--gold); border-color: rgba(255,200,87,0.6); }
+  .timer-pill.over { color: var(--danger); border-color: rgba(255,107,107,0.7); background: rgba(255,107,107,0.08); }
+
+  /* TAB NAV, offsets are set at runtime by setOffsets() so sticky
+     layers stack correctly regardless of how tall the header gets.
+     Tabs, in order: Live, Overview, Resume Stories [omit if no resume
+     was submitted], JD Question Stories, Extra Stories, Technical
+     Knowledge, Values [optional slot], Intel, Drill, Pocket. */
+  .tab-nav { position: sticky; top: var(--hdr,70px); z-index: 90; background: #0a0c14; border-bottom: 1px solid var(--border-accent); display: flex; overflow-x: auto; scrollbar-width: none; }
+  .tab-nav::-webkit-scrollbar { display: none; }
+  .tab-btn { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 1.2px; text-transform: uppercase; color: var(--dim); padding: 0 20px; height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; user-select: none; flex-shrink: 0; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent-2); border-bottom-color: var(--accent); }
+  .tab-btn.live-btn { color: var(--success); }
+  .tab-btn.live-btn.active { color: var(--success); border-bottom-color: var(--success); }
+  .subtab-nav { background: #0b0d18; border-bottom: 1px solid var(--border); display: none; overflow-x: auto; scrollbar-width: none; padding: 0 16px; position: sticky; top: var(--nav,114px); z-index: 85; }
+  .subtab-nav.visible { display: flex; }
+  .subtab-btn { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); padding: 0 14px; height: 34px; display: flex; align-items: center; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; user-select: none; flex-shrink: 0; }
+  .subtab-btn:hover { color: var(--text); }
+  .subtab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .tab-panel, .subtab-panel { display: none; }
+  .tab-panel.active, .subtab-panel.active { display: block; }
+
+  /* MAIN */
+  .main { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+
+  /* SECTIONS, used for company groups (Resume Stories), question-type
+     groups (JD Question Stories, Extra Stories, Technical Knowledge), and one-off wrapper
+     sections (Behavioral-era carryover, Intel). */
+  .section-block { margin-bottom: 10px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; scroll-margin-top: calc(var(--sub,148px) + 10px); }
+  .section-block.open { border-color: var(--border-accent); }
+  .section-header { display: flex; align-items: center; gap: 14px; padding: 14px 18px; cursor: pointer; background: var(--card); user-select: none; }
+  .section-header:hover { background: var(--card-2); }
+  .section-num { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--accent-2); letter-spacing: 1px; min-width: 28px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 1.5px; color: var(--text); flex: 1; }
+  .section-chevron { color: var(--dim); font-size: 0.8rem; transition: transform 0.25s; }
+  .section-block.open .section-chevron { transform: rotate(180deg); }
+  .section-body { display: none; padding: 0 18px 18px; background: var(--card); border-top: 1px solid var(--border); }
+  .section-block.open .section-body { display: block; }
+  .section-intro { padding-top: 12px; font-size: 0.85rem; color: var(--dim); border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 4px; }
+
+  /* GROUP TITLE/QUOTE, used inside Technical Knowledge and Extra Stories
+     groups to show the JD phrase or focus-area theme a group answers. */
+  .grp { margin-top: 22px; scroll-margin-top: calc(var(--sub,148px) + 10px); }
+  .grp-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.15rem; letter-spacing: 1.2px; color: var(--accent-2); }
+  .grp-quote { font-size: 0.8rem; color: var(--dim); font-style: italic; border-left: 2px solid var(--border-accent); padding-left: 10px; margin: 3px 0 4px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px 0 10px; border-bottom: 1px solid var(--border); }
+  .toc-link { font-size: 0.8rem; color: var(--accent-2); cursor: pointer; }
+  .toc-link:hover { text-decoration: underline; }
+  .toc-link.dim { color: var(--dim); }
+
+  /* RESUME BULLET, Resume Stories tab only. */
+  .resume-bullet-group { margin-top: 20px; }
+  .resume-bullet { background: var(--gold-dim); border: 1px solid rgba(255,200,87,0.35); border-left: 3px solid var(--gold); border-radius: 6px; padding: 10px 14px; font-size: 0.85rem; font-style: italic; color: var(--gold); margin-bottom: 6px; }
+  /* JD QUESTION STORIES, the JD line, quoted word for word with a
+     Required/Preferred tag, directly above the block that answers it. */
+  .jd-req { background: rgba(157,150,255,0.08); border: 1px solid var(--border-accent); border-left: 3px solid var(--accent-2); border-radius: 6px; padding: 10px 14px; font-size: 0.85rem; font-style: italic; color: var(--text); margin-bottom: 6px; }
+  .jd-tag { display: inline-block; font-family: 'DM Mono', monospace; font-size: 0.58rem; font-style: normal; letter-spacing: 0.8px; text-transform: uppercase; padding: 1px 7px; border-radius: 3px; margin-right: 8px; vertical-align: middle; }
+  .jd-tag.required { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(255,200,87,0.4); }
+  .jd-tag.preferred { background: rgba(157,150,255,0.12); color: var(--accent-2); border: 1px solid var(--border-accent); }
+  .jd-tag.resp { background: rgba(255,255,255,0.04); color: var(--dim); border: 1px solid var(--border); }
+
+  /* CULTURE FIT NOTE, coaching only, never said out loud. */
+  .culture-note { font-size: 0.78rem; line-height: 1.5; padding: 6px 10px; border-radius: 6px; margin-bottom: 6px; background: rgba(62,207,142,0.07); color: var(--success); border-left: 3px solid var(--success); }
+
+  /* Q-BLOCKS, shared shell for Story blocks and Knowledge blocks. */
+  .q-block { border: 1px solid var(--border); border-radius: 8px; margin-top: 10px; overflow: hidden; scroll-margin-top: calc(var(--sub,148px) + 10px); }
+  .q-block.open { border-color: var(--border-accent); }
+  .q-header { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; cursor: pointer; background: var(--card-2); user-select: none; }
+  .q-header:hover { background: #1c1a24; }
+  .q-num { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--accent-2); min-width: 28px; padding-top: 2px; }
+  .q-header-text { flex: 1; }
+  .q-title-text { font-weight: 500; font-size: 0.92rem; line-height: 1.4; }
+  .q-chevron { color: var(--dim); font-size: 0.75rem; padding-top: 3px; transition: transform 0.2s; }
+  .q-block.open .q-chevron { transform: rotate(180deg); }
+  .q-body { display: none; padding: 14px 16px 16px; background: var(--card-2); border-top: 1px solid var(--border); }
+  .q-block.open .q-body { display: block; }
+
+  /* MEMORY-HOOK CUE, always visible under every q-title. Drill Mode
+     uses this line as the back of each flashcard, so keep it a real
+     hook: the method, the number, the result. */
+  .study-cue { display: block; font-family: 'DM Mono', monospace; font-size: 0.74rem; color: var(--gold); margin-top: 4px; line-height: 1.5; }
+
+  /* BADGES */
+  .q-badge { display: inline-block; font-family: 'DM Mono', monospace; font-size: 0.56rem; letter-spacing: 0.6px; text-transform: uppercase; padding: 1px 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+  .q-badge.gold { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(255,200,87,0.4); }
+  .q-badge.red { background: rgba(255,107,107,0.1); color: #ff9f9f; border: 1px solid rgba(255,107,107,0.35); }
+
+  /* STAR LABELS, STORY HEAD, NOTES */
+  .star-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-2); margin-bottom: 2px; margin-top: 12px; }
+  .prose { font-size: 0.9rem; line-height: 1.7; }
+  .prose p { margin-bottom: 9px; }
+  .prose p:last-child { margin-bottom: 0; }
+  .prose strong { color: var(--accent-2); font-weight: 600; }
+  .prose em { color: var(--gold); font-style: normal; font-weight: 500; }
+  .prose ul { padding-left: 16px; margin-bottom: 9px; }
+  .prose li { margin-bottom: 4px; }
+  .story-source { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--dim); margin-top: 10px; }
+  .story-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 10px 0 2px; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); }
+
+  /* SAME-STORY FLAG */
+  .same-story-flag { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--accent-2); background: rgba(157,150,255,0.07); border: 1px dashed var(--border-accent); border-radius: 6px; padding: 9px 12px; margin: 10px 0; cursor: pointer; }
+  .same-story-flag:hover { background: rgba(157,150,255,0.12); }
+  .same-story-flag .ssf-icon { flex-shrink: 0; }
+
+  .note { font-size: 0.78rem; line-height: 1.5; padding: 6px 10px; border-radius: 6px; margin-bottom: 6px; }
+  .note-red { background: rgba(255,107,107,0.08); color: #ff9f9f; border-left: 3px solid #ff6b6b; }
+  .note-gold { background: var(--gold-dim); color: var(--gold); border-left: 3px solid var(--gold); }
+  .note-dim { color: var(--dim); border-left: 3px solid var(--border-accent); background: rgba(255,255,255,0.02); font-size: 0.74rem; }
+
+  /* ALTERNATE STORY TOGGLE */
+  .fallback-toggle { display: flex; align-items: center; gap: 6px; width: 100%; font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.8px; text-transform: uppercase; background: rgba(157,150,255,0.08); color: var(--accent-2); border: 1px dashed var(--border-accent); border-radius: 6px; padding: 7px 12px; margin-top: 14px; cursor: pointer; user-select: none; }
+  .fallback-toggle .fb-chevron { margin-left: auto; transition: transform 0.2s; }
+  .fallback-toggle.open .fb-chevron { transform: rotate(180deg); }
+  .fallback-content { display: none; margin-top: 10px; padding: 12px 14px; background: #0d0d1a; border: 1px solid var(--border); border-left: 3px solid var(--accent-2); border-radius: 0 8px 8px 0; }
+  .fallback-content.visible { display: block; }
+  .fallback-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--accent-2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+
+  /* PROBE BOX, follow-ups. confirm = verify before saying live,
+     draft = your own judgment. */
+  .probe-box { margin-top: 14px; border-top: 1px solid var(--border); padding: 12px 0 0; font-size: 0.86rem; }
+  .probe-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .probe-box ul { padding-left: 16px; }
+  .probe-box li { margin-bottom: 9px; line-height: 1.55; }
+  .probe-box strong { color: var(--text); font-weight: 600; }
+  .probe-cue { color: var(--text); opacity: 0.85; }
+  .probe-tag { display: inline-block; font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 0.6px; text-transform: uppercase; padding: 1px 6px; border-radius: 3px; margin-left: 4px; vertical-align: middle; }
+  .probe-tag.confirm { background: rgba(255,107,107,0.1); color: #ff9f9f; border: 1px solid rgba(255,107,107,0.35); }
+  .probe-tag.draft { background: rgba(157,150,255,0.08); color: var(--accent-2); border: 1px solid var(--border-accent); }
+  .boundary-line { font-size: 0.78rem; color: var(--dim); font-style: italic; margin-top: 4px; }
+
+  /* INTEL GRID */
+  .intel-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap: 10px; padding-top: 14px; }
+  .intel-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 13px 15px; scroll-margin-top: calc(var(--sub,148px) + 10px); }
+  .intel-card-title { font-family: 'DM Mono', monospace; font-size: 0.67rem; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-2); margin-bottom: 7px; }
+
+  /* UTILITIES */
+  .pitch-box { background: var(--card-2); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 15px 17px; margin-top: 12px; }
+  .gap-box { background: rgba(255,107,107,0.07); border: 1px solid rgba(255,107,107,0.25); border-radius: 8px; padding: 12px 15px; margin-top: 10px; font-size: 0.86rem; }
+  .gap-box .gap-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--danger); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+  .comp-block { background: var(--card-2); border: 1px solid var(--border-accent); border-radius: 8px; padding: 14px 16px; margin-top: 12px; scroll-margin-top: calc(var(--sub,148px) + 10px); }
+  .comp-row { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; gap: 12px; }
+  .comp-row:last-child { border-bottom: none; }
+  .comp-row .label { color: var(--dim); font-family: 'DM Mono', monospace; font-size: 0.73rem; white-space: nowrap; }
+  .comp-row .value { color: var(--text); font-weight: 500; text-align: right; }
+  .comp-row .value.gold { color: var(--gold); }
+  .comp-row .value.green { color: var(--success); }
+
+  .ask-tier { margin-top: 14px; }
+  .ask-tier-label { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 1.2px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+
+  .term-tile { background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 9px 11px; font-size: 0.82rem; cursor: pointer; }
+  .term-tile:hover { border-color: var(--border-accent); background: var(--card-2); }
+  .term-tile .term-jump-hint { display: block; font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--accent-2); margin-top: 5px; opacity: 0.8; }
+
+  .essentials-strip { position: sticky; top: calc(var(--sub,148px) + 6px); z-index: 80; background: #0d0f1a; border: 1px solid var(--border-accent); border-radius: 8px; padding: 10px 14px; margin: 14px 0; display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8rem; box-shadow: 0 4px 20px rgba(0,0,0,0.35); }
+  .essentials-strip .ess-item { display: flex; align-items: baseline; gap: 6px; }
+  .essentials-strip .ess-label { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.8px; }
+  .essentials-strip .ess-val { color: var(--gold); font-weight: 600; }
+
+  /* VALUES GRID, optional slot. */
+  .lp-help { font-size: 0.8rem; color: var(--dim); padding: 12px 0 10px; border-bottom: 1px solid var(--border); }
+  .lp-grid { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .lp-row { display: grid; grid-template-columns: 230px 1fr; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); scroll-margin-top: calc(var(--sub,148px) + 12px); }
+  .lp-row.open .lp-caret { transform: rotate(90deg); }
+  .lp-row.open .lp-def { display: block; }
+  .lp-name { font-size: 0.82rem; font-weight: 600; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .lp-name:hover { color: var(--accent-2); }
+  .lp-caret { color: var(--accent-2); font-size: 0.8rem; transition: transform 0.15s; }
+  .lp-links { display: flex; flex-wrap: wrap; gap: 5px; }
+  .lp-link { font-size: 0.72rem; padding: 3px 8px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border-accent); cursor: pointer; white-space: nowrap; }
+  .lp-link b { color: var(--accent-2); font-family: 'DM Mono', monospace; font-weight: 500; }
+  .lp-link.alt { border-style: dashed; }
+  .lp-link.alt b { color: var(--gold); }
+  .lp-link:hover { background: #1c1c2a; }
+  .lp-def { display: none; grid-column: 1 / -1; background: var(--card-2); border-left: 3px solid var(--accent-2); border-radius: 0 6px 6px 0; padding: 9px 12px; font-size: 0.88rem; line-height: 1.6; }
+  .lp-def p { margin: 3px 0; }
+  .lp-def b { color: var(--accent-2); font-weight: 600; }
+  @media (max-width:600px) { .lp-row { grid-template-columns: 1fr; gap: 4px; } }
+
+  /* ══ LIVE TAB ═══════════════════════════════════════════════════════
+     The screen kept open during a video call. Everything is click or
+     number-key driven, no typing. Rendered at load time from the LIVE
+     data object in the script, so it never drifts from the card. */
+  .live-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 1.3px; text-transform: uppercase; color: var(--dim); margin: 16px 0 7px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .live-label .hint { letter-spacing: 0.4px; text-transform: none; opacity: 0.75; }
+  .live-anchor { background: rgba(255,200,87,0.09); border: 1px solid rgba(255,200,87,0.5); border-radius: 10px; padding: 12px 16px; font-size: 0.92rem; line-height: 1.6; font-weight: 500; }
+  .live-strip { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 0.8rem; }
+  .live-strip .ls-item b { font-family: 'DM Mono', monospace; font-size: 0.6rem; font-weight: 400; color: var(--dim); text-transform: uppercase; letter-spacing: 0.8px; margin-right: 5px; }
+  .live-strip .ls-item span { color: var(--gold); font-weight: 600; }
+  .people-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .person-chip { background: var(--card-2); border: 1px solid var(--border-accent); border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; line-height: 1.35; }
+  .person-chip b { color: var(--text); }
+  .person-chip .pc-role { color: var(--dim); font-size: 0.74rem; }
+  .person-chip .pc-note { display: block; color: var(--success); font-size: 0.72rem; }
+  .b8-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(205px,1fr)); gap: 8px; }
+  .b8-tile { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; cursor: pointer; position: relative; scroll-margin-top: calc(var(--sub,148px) + 10px); }
+  .b8-tile:hover { border-color: var(--border-accent); background: var(--card-2); }
+  .b8-tile.active { border-color: var(--success); background: rgba(62,207,142,0.07); }
+  .b8-tile.flash { box-shadow: 0 0 0 2px var(--gold); }
+  .b8-key { position: absolute; top: 8px; right: 9px; font-family: 'DM Mono', monospace; font-size: 0.66rem; color: var(--dim); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; }
+  .b8-name { font-weight: 600; font-size: 0.86rem; padding-right: 24px; line-height: 1.3; }
+  .b8-hook { font-size: 0.76rem; color: var(--dim); margin-top: 3px; line-height: 1.4; }
+  .b8-num { font-family: 'DM Mono', monospace; font-size: 0.74rem; color: var(--gold); margin-top: 4px; }
+  .b8-panel { margin-top: 10px; background: var(--card-2); border: 1px solid rgba(62,207,142,0.45); border-left: 3px solid var(--success); border-radius: 0 10px 10px 0; padding: 13px 16px; display: none; }
+  .b8-panel.visible { display: block; }
+  .b8p-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 7px; margin-bottom: 8px; }
+  .b8p-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.25rem; letter-spacing: 1.2px; }
+  .b8p-co { font-family: 'DM Mono', monospace; font-size: 0.66rem; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+  .beat { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 0.98rem; line-height: 1.5; margin: 6px 0; }
+  .beat-k { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--accent-2); padding-top: 3px; }
+  .beat ul { padding-left: 16px; }
+  .beat li { margin-bottom: 3px; }
+  .beat.result { color: var(--gold); font-weight: 600; }
+  .b8p-closer { font-size: 0.86rem; color: var(--dim); font-style: italic; margin-top: 6px; }
+  .b8p-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .mini-btn { font-family: 'DM Mono', monospace; font-size: 0.64rem; letter-spacing: 0.8px; text-transform: uppercase; background: rgba(157,150,255,0.08); color: var(--accent-2); border: 1px solid var(--border-accent); border-radius: 6px; padding: 6px 11px; cursor: pointer; user-select: none; }
+  .mini-btn:hover { background: rgba(157,150,255,0.15); }
+  .mini-btn.green { color: var(--success); border-color: rgba(62,207,142,0.45); background: rgba(62,207,142,0.07); }
+  .mini-btn.red { color: #ff9f9f; border-color: rgba(255,107,107,0.4); background: rgba(255,107,107,0.06); }
+  .router-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(170px,1fr)); gap: 6px; }
+  .router-btn { background: #0d0d1a; border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; font-size: 0.8rem; cursor: pointer; line-height: 1.3; }
+  .router-btn:hover { border-color: var(--border-accent); }
+  .router-btn .rt-to { display: block; font-family: 'DM Mono', monospace; font-size: 0.64rem; color: var(--accent-2); margin-top: 2px; }
+  .live-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width:700px) { .live-cols { grid-template-columns: 1fr; } }
+  .live-list { list-style: none; font-size: 0.86rem; }
+  .live-list li { padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .live-list li:last-child { border-bottom: none; }
+  .notes-ta { width: 100%; min-height: 130px; background: #0d0d1a; border: 1px solid var(--border-accent); border-radius: 8px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.86rem; padding: 10px 12px; resize: vertical; outline: none; }
+  .notes-ta:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
+  .notes-status { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--dim); }
+
+  /* ══ DRILL TAB ══════════════════════════════════════════════════════
+     Flashcards built at load time from the Big 8 plus every q-block in
+     Resume Stories, JD Question Stories, Extra Stories and Technical
+     Knowledge. No extra content to write: the question is the front,
+     the study cue (or the Big 8 beats) is the back. */
+  .drill-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .drill-select { background: #16161f; color: var(--text); border: 1px solid var(--border-accent); border-radius: 6px; padding: 6px 8px; font-size: 0.8rem; }
+  .drill-prog { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--dim); margin-left: auto; }
+  .drill-card { margin-top: 14px; background: var(--card); border: 1px solid var(--border-accent); border-radius: 14px; padding: 26px 24px; min-height: 260px; display: flex; flex-direction: column; gap: 14px; }
+  .drill-src { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-2); }
+  .drill-q { font-size: 1.3rem; font-weight: 600; line-height: 1.4; }
+  .drill-back { display: none; border-top: 1px solid var(--border); padding-top: 12px; font-size: 0.98rem; line-height: 1.6; }
+  .drill-back.visible { display: block; }
+  .drill-back .db-cue { color: var(--gold); font-family: 'DM Mono', monospace; font-size: 0.86rem; }
+  .drill-help { font-size: 0.76rem; color: var(--dim); margin-top: 10px; }
+  .drill-done { text-align: center; padding: 40px 10px; font-size: 1rem; }
+
+  /* ══ POCKET TAB ═════════════════════════════════════════════════════
+     The in-person version: one narrow column sized for a phone, and
+     the only thing that prints (Print button or Ctrl+P from any tab).
+     Read it in the parking lot, then put the phone away. */
+  .pocket { max-width: 460px; margin: 6px auto 0; background: var(--card); border: 1px solid var(--border-accent); border-radius: 12px; padding: 16px 18px; font-size: 0.86rem; line-height: 1.5; }
+  .pocket h2 { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 1.5px; line-height: 1.1; }
+  .pocket .pk-sub { font-family: 'DM Mono', monospace; font-size: 0.64rem; color: var(--dim); margin-bottom: 8px; }
+  .pocket h3 { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 1.3px; text-transform: uppercase; color: var(--accent-2); margin: 12px 0 4px; border-bottom: 1px solid var(--border); padding-bottom: 3px; }
+  .pocket ol, .pocket ul { padding-left: 18px; }
+  .pocket li { margin-bottom: 3px; }
+  .pocket .pk-num { color: var(--gold); font-family: 'DM Mono', monospace; font-size: 0.8rem; }
+  .pocket .pk-anchor { font-weight: 500; }
+  .pocket-actions { max-width: 460px; margin: 0 auto; display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* SEARCH BAR + JUMP-TO DROPDOWN */
+  #search-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 200; background: #0a0c14; border-top: 1px solid var(--border-accent); padding: 10px 16px 12px; box-shadow: 0 -6px 30px rgba(0,0,0,0.5); }
+  .search-row { display: flex; align-items: center; gap: 10px; max-width: 960px; margin: 0 auto; }
+  .search-input { flex: 1; min-width: 0; background: #0d0d1a; border: 1px solid var(--border-accent); border-radius: 8px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; padding: 9px 14px; outline: none; }
+  .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-glow); }
+  .search-clear { font-size: 1rem; color: var(--dim); cursor: pointer; padding: 4px 8px; display: none; }
+  .search-clear.visible { display: block; }
+  .jump-select { background: #16161f; color: var(--text); border: 1px solid var(--border-accent); border-radius: 6px; padding: 7px 8px; font-size: 0.8rem; max-width: 190px; }
+  .back-btn { font-family: 'DM Mono', monospace; font-size: 0.62rem; text-transform: uppercase; color: var(--dim); background: #16161f; border: 1px solid var(--border); border-radius: 6px; padding: 7px 12px; cursor: pointer; display: none; flex-shrink: 0; }
+  .back-btn.visible { display: flex; }
+  #search-results-bar { position: fixed; bottom: 56px; left: 0; right: 0; z-index: 199; background: #0e0e1a; border-top: 1px solid var(--border); max-height: 360px; overflow-y: auto; display: none; }
+  #search-results-bar.visible { display: block; }
+  .search-result { display: flex; align-items: center; gap: 10px; padding: 10px 20px; cursor: pointer; border-bottom: 1px solid var(--border); }
+  .search-result:hover { background: #16161f; }
+  .sr-tag { font-family: 'DM Mono', monospace; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; min-width: 90px; }
+  .sr-label { font-size: 0.86rem; font-weight: 600; flex: 1; }
+  .sr-sub { font-size: 0.74rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
+  .search-no-results { padding: 14px 20px; font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--dim); }
+  @media (max-width:600px) { .intel-grid { grid-template-columns:1fr; } .tab-btn { padding:0 12px; font-size:0.62rem; } .sr-sub { display:none; } .comp-row { flex-direction:column; } .comp-row .value { text-align:left; } .jump-select { max-width:110px; font-size:0.72rem; } .header-left h1 { font-size:1.25rem; } .header-left .subtitle { font-size:0.62rem; } .timer-pill { padding:4px 9px; font-size:0.7rem; } #back-btn { display:none !important; } .b8-grid { grid-template-columns: 1fr 1fr; } .drill-q { font-size: 1.1rem; } }
+
+  /* PRINT: only the Pocket card prints, black on white, from any tab. */
+  @media print {
+    .site-header, .tab-nav, .subtab-nav, #search-bar, #search-results-bar, .pocket-actions { display: none !important; }
+    .tab-panel { display: none !important; }
+    #tab-pocket { display: block !important; }
+    body { background: #fff; color: #000; padding: 0; font-size: 11pt; }
+    .main { padding: 0; max-width: none; }
+    .pocket { max-width: none; border: none; background: #fff; color: #000; padding: 0; font-size: 10.5pt; columns: 2; column-gap: 22px; }
+    .pocket h2, .pocket .pk-sub { column-span: all; }
+    .pocket h3 { color: #000; border-color: #999; break-after: avoid; }
+    .pocket .pk-num, .pocket .pk-sub { color: #333; }
+    .pocket section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ═══════════════════════════════════════════════════════════
+  h1:       [COMPANY] <span>[PROGRAM / DIVISION IF APPLICABLE]</span>
+  subtitle: [ROLE] · Round [N]: [TYPE] · [SCHEDULED/NOT YET SCHEDULED]
+            · [LOCATION] · [ONE-WORD CONTEXT NOTE, e.g. "Internal move"]
+  Right side: the answer timer pill. Do not remove.
+═══════════════════════════════════════════════════════════════════════ -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <h1>[COMPANY] <span>[PROGRAM / DIVISION]</span></h1>
+      <div class="subtitle">[ROLE] &middot; Round [N]: [TYPE] &middot; [DATE/STATUS] &middot; [LOCATION] &middot; [NOTE]</div>
+    </div>
+    <div id="timer-pill" class="timer-pill" onclick="toggleTimer()" title="Answer timer (T). Gold at 60s, red at 90s.">&#9201; Timer</div>
+  </div>
+</header>
+
+<!-- TABS, FIXED ORDER: Live, Overview, Resume Stories (delete this
+     button and its tab-panel if no resume was submitted), JD Question
+     Stories, Extra Stories, Technical Knowledge, Values [optional slot],
+     Intel, Drill, Pocket. Live opens by default. -->
+<nav class="tab-nav" id="main-tabs">
+  <div class="tab-btn live-btn active" onclick="switchMainTab('live')" data-tab="live">&#128994; Live</div>
+  <div class="tab-btn" onclick="switchMainTab('overview')" data-tab="overview">&#127919; Overview</div>
+  <div class="tab-btn" onclick="switchMainTab('resume')" data-tab="resume">&#128196; Resume Stories</div>
+  <div class="tab-btn" onclick="switchMainTab('jd')" data-tab="jd">&#128221; JD Question Stories</div>
+  <div class="tab-btn" onclick="switchMainTab('extra')" data-tab="extra">&#128172; Extra Stories</div>
+  <div class="tab-btn" onclick="switchMainTab('tech')" data-tab="tech">&#128295; Technical Knowledge</div>
+  <!-- VALUES TAB, optional slot. Uncomment this button AND the
+       tab-panel near the bottom when the company has real, named,
+       published values/principles. Also uncomment the 'values' line
+       in SUBTABS and add its ANCHOR_MAP/SEARCH_INDEX entries.
+  <div class="tab-btn" onclick="switchMainTab('values')" data-tab="values">&#11088; Values</div>
+  -->
+  <div class="tab-btn" onclick="switchMainTab('intel')" data-tab="intel">&#127970; Intel</div>
+  <div class="tab-btn" onclick="switchMainTab('drill')" data-tab="drill">&#127183; Drill</div>
+  <div class="tab-btn" onclick="switchMainTab('pocket')" data-tab="pocket">&#128241; Pocket</div>
+</nav>
+<div class="subtab-nav" id="subtab-nav"></div>
+
+<div class="main">
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+  TAB: LIVE, the screen open during a video call. Do not hand-write
+  content here: it renders from the LIVE object in the script (STEP 0).
+  Number keys 1-8 open a Big 8 story, T starts/stops the timer.
+════════════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel active" id="tab-live">
+  <div class="live-label" style="margin-top:2px"><span>Open with this</span><span class="hint">1-8 story &middot; T timer &middot; / search</span></div>
+  <div class="live-anchor" id="live-anchor"></div>
+  <div class="live-strip" id="live-strip"></div>
+
+  <div class="live-label"><span>In the room</span></div>
+  <div class="people-row" id="live-people"></div>
+
+  <div class="live-label" id="live-big8-label"><span>Big 8 stories</span><span class="hint">tap or press the number</span></div>
+  <div class="b8-grid" id="live-big8"></div>
+  <div class="b8-panel" id="b8-panel"></div>
+
+  <div class="live-label" id="live-router-label"><span>They ask &rarr; you tell</span><span class="hint">tap the question type</span></div>
+  <div class="router-grid" id="live-router"></div>
+
+  <div class="live-cols">
+    <div>
+      <div class="live-label"><span>Ask them</span></div>
+      <ul class="live-list" id="live-ask"></ul>
+      <div class="live-label"><span>Close</span></div>
+      <div class="live-anchor" style="background:rgba(62,207,142,0.06);border-color:rgba(62,207,142,0.4);font-weight:400" id="live-close"></div>
+    </div>
+    <div id="live-notes">
+      <div class="live-label"><span>Notes</span><span class="notes-status" id="notes-status">saved in this browser</span></div>
+      <textarea class="notes-ta" id="notes-ta" placeholder="Names, what they asked, what landed, anything to follow up on. Paste this to Claude for the debrief."></textarea>
+      <div class="b8p-actions"><span class="mini-btn green" onclick="copyNotes()">Copy notes</span><span class="mini-btn red" onclick="clearNotes()">Clear</span></div>
+    </div>
+  </div>
+</div><!-- /tab-live -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+  TAB: OVERVIEW, Summary | Pitch | Ask Them | Interview Tips | Closing
+════════════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-overview">
+
+  <div class="subtab-panel active" id="sub-overview-summary">
+
+    <!-- ANCHOR LINE: hero box. Built from the Repeatable Capability
+         Anchor (INTERVIEW_CARD_SPEC.md). 3-4 sentences, said in the first answer. The
+         same text goes in LIVE.anchor. -->
+    <div style="background:rgba(255,200,87,0.1);border:2px solid var(--gold);border-radius:10px;padding:16px 20px;margin-top:14px">
+      <div style="font-family:'DM Mono',monospace;font-size:0.63rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:9px">&#9733; [ROUND CONTEXT: "Round 1: Recruiter Screen" / "Panel, Technical Depth" / etc.]</div>
+      <div style="font-size:0.95rem;line-height:1.65;color:var(--text);font-weight:500">&ldquo;[THE ANCHOR LINE. Specific to this JD. 3-4 sentences, plus why this industry.]&rdquo;</div>
+      <div style="font-size:0.78rem;color:var(--dim);margin-top:8px;font-style:italic">[When to say it. What to do right after.]</div>
+    </div>
+
+    <!-- STICKY ESSENTIALS STRIP, do not remove. -->
+    <div class="essentials-strip">
+      <div class="ess-item"><span class="ess-label">[Credential]</span><span class="ess-val">[If applicable]</span></div>
+      <div class="ess-item"><span class="ess-label">Target</span><span class="ess-val">$[LOW]K&ndash;$[HIGH]K</span></div>
+      <div class="ess-item"><span class="ess-label">Anchor</span><span class="ess-val">[3-6 word differentiator]</span></div>
+      <div class="ess-item"><span class="ess-label">Gap</span><span class="ess-val">[Known gap, one short phrase]</span></div>
+      <div class="ess-item"><span class="ess-label">Location</span><span class="ess-val">[Relocation/remote stance for this role]</span></div>
+    </div>
+
+    <div class="intel-grid">
+
+      <!-- FOCUS CARD [slot], only if the recruiter or hiring team
+           named what they will score. Delete if nothing was communicated. -->
+      <div class="intel-card" id="card-focus" style="grid-column:1/-1;border-color:rgba(255,200,87,0.45)">
+        <div class="intel-card-title" style="color:var(--gold)">Focus Card: What They Told Us They're Scoring</div>
+        <div class="prose">
+          <p><strong>Named themes/values:</strong> [What the recruiter/HM said, verbatim where possible.]</p>
+          <p><strong>Format:</strong> [Length, number of interviewers, panel vs 1:1, written vs verbal.]</p>
+          <!-- <p>[Theme] &rarr; <a href="#q-res-1">[label]</a> &middot; <a href="#q-jd-1">[label]</a></p> -->
+          <!-- <p class="note note-red">Sample answer they sent includes [detail], not in the data bank. Flagged, not used until confirmed.</p> -->
+        </div>
+      </div>
+
+      <!-- RESUME MAP, every bullet actually submitted, mapped to the
+           story that defends it, clickable. -->
+      <div class="intel-card" id="card-resume-map" style="grid-column:1/-1;border-color:rgba(255,200,87,0.45)">
+        <div class="intel-card-title" style="color:var(--gold)">Resume Map: Every Bullet, Defended</div>
+        <div class="prose">
+          <!-- <p><em>&ldquo;[Exact resume bullet]&rdquo;</em> &rarr; <a href="#q-res-1">[Story label]</a></p> -->
+        </div>
+      </div>
+
+      <div class="intel-card" id="card-stage">
+        <div class="intel-card-title">Stage &amp; Role Overview</div>
+        <div class="prose">
+          <p><strong>Stage:</strong> [Round N, scheduled or not. What's already been passed.]</p>
+          <p><strong>Role:</strong> [One or two sentences, pulled from the JD. Commercial/startup build: keep this one sentence unclassified and plain.]</p>
+        </div>
+      </div>
+
+      <!-- INTERVIEWER CARD, the same people go in LIVE.people. -->
+      <div class="intel-card" id="card-interviewer">
+        <div class="intel-card-title">Interviewer Card</div>
+        <div class="prose">
+          <p><strong>Background:</strong> [Named interviewer(s), real background where known.]</p>
+          <p><strong>How to play it:</strong> [Depth level to pitch at.]</p>
+          <p><strong>Common ground:</strong> [Real shared programs/employers/schools/locations, never manufactured.]</p>
+          <p><strong>JD priorities, in order:</strong> [1. ... 2. ... 3. ...]</p>
+        </div>
+      </div>
+
+      <!-- JD MAP, secondary coverage card. -->
+      <div class="intel-card" id="card-jdmap" style="grid-column:1/-1;border-color:rgba(255,200,87,0.45)">
+        <div class="intel-card-title" style="color:var(--gold)">JD Map: Secondary Coverage Check</div>
+        <div class="prose">
+          <!-- <p><em>&ldquo;[Exact JD phrase]&rdquo;</em> &rarr; <a href="#q-jd-1">[label]</a> &middot; <a href="#q-tech-1">[label]</a></p> -->
+        </div>
+      </div>
+
+      <!-- IF YOU LOSE YOUR PLACE, always include. -->
+      <div class="intel-card" id="card-recover" style="grid-column:1/-1;border-color:rgba(62,207,142,0.4)">
+        <div class="intel-card-title" style="color:var(--success)">If You Lose Your Place</div>
+        <div class="prose">
+          <p>&ldquo;Let me take a second to pick the best example for that.&rdquo;</p>
+          <p>&ldquo;Let me give you the short version first.&rdquo;</p>
+          <p>&ldquo;Is that more about [angle A] or [angle B]?&rdquo;</p>
+          <p>&ldquo;I haven't done that directly. Here's the closest thing I have done.&rdquo;</p>
+          <p><span style="color:var(--dim)">A pause reads as thoughtful. Rambling to fill it is what hurts.</span></p>
+        </div>
+      </div>
+
+      <!-- LOGISTICS & COMP -->
+      <div class="intel-card" id="card-comp" style="grid-column:1/-1">
+        <div class="intel-card-title">Logistics &amp; Comp</div>
+        <div class="prose" style="margin-bottom:8px"><p><strong>Join instructions:</strong> [Link/dial-in, device/room, any pre-call tech check.]</p></div>
+        <div class="comp-block" style="margin-top:0">
+          <div class="comp-row"><span class="label">JD / Posted Range</span><span class="value">$[MIN] &ndash; $[MAX]</span></div>
+          <div class="comp-row"><span class="label">Current Base</span><span class="value">$[CURRENT]</span></div>
+          <div class="comp-row"><span class="label">Fit Tier</span><span class="value gold">[Bottom / Mid / Top, one sentence why]</span></div>
+          <div class="comp-row"><span class="label">Recommended Ask</span><span class="value gold">$[TARGET_LOW] &ndash; $[TARGET_HIGH]</span></div>
+          <div class="comp-row"><span class="label">If Number Already Given</span><span class="value">[State exactly what was said, to whom, when, or "N/A, not yet discussed"]</span></div>
+        </div>
+        <div style="background:rgba(62,207,142,0.08);border:1px solid rgba(62,207,142,0.25);border-radius:6px;padding:10px 14px;margin-top:12px;font-size:0.84rem"><strong style="color:var(--success)">Lead with the justification. Then give the number.</strong></div>
+        <div style="background:#0d0d1a;border:1px solid var(--border-accent);border-radius:6px;padding:12px 15px;margin-top:10px;font-size:0.86rem;line-height:1.7">
+          <div style="font-family:'DM Mono',monospace;font-size:0.63rem;color:var(--accent-2);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Script: If Asked About Comp Early</div>
+          <p>&ldquo;[Context first: clearance/credential if relevant, domain-depth proof, current-role proof. Then the number.]&rdquo;</p>
+        </div>
+        <div style="background:rgba(255,107,107,0.06);border:1px solid rgba(255,107,107,0.2);border-radius:6px;padding:10px 14px;margin-top:10px;font-size:0.82rem"><strong style="color:#ff9f9f">If offer arrives:</strong> [bonus structure / equity type / vesting / relocation terms, whatever applies]. Not during interviews.</div>
+      </div>
+
+    </div>
+  </div><!-- /sub-overview-summary -->
+
+  <!-- SUB: PITCH ─────────────────────────────────────────────────────── -->
+  <div class="subtab-panel" id="sub-overview-pitch">
+    <div class="section-block open" id="sec-why-them">
+      <div class="section-header" onclick="toggleSection(this)"><span class="section-num">01</span><span class="section-title">Why This Role</span><span class="section-chevron">&#9660;</span></div>
+      <div class="section-body"><div class="prose"><p>&ldquo;[Specific program/product/mission knowledge that shows homework was done.]&rdquo;</p></div></div>
+    </div>
+    <div class="section-block" id="sec-why-leaving">
+      <div class="section-header" onclick="toggleSection(this)"><span class="section-num">02</span><span class="section-title">Why I'm Leaving [CURRENT EMPLOYER]</span><span class="section-chevron">&#9660;</span></div>
+      <div class="section-body"><div class="prose"><p>&ldquo;[Factual, never negative, forward-looking.]&rdquo;</p></div></div>
+    </div>
+    <div class="section-block" id="sec-pitch">
+      <div class="section-header" onclick="toggleSection(this)"><span class="section-num">03</span><span class="section-title">Elevator Pitch</span><span class="section-chevron">&#9660;</span></div>
+      <div class="section-body">
+        <div class="pitch-box"><div class="prose">
+          <p><strong style="color:var(--gold)">PAST</strong></p>
+          <p>&ldquo;[Foundation. One metric that threads to this specific role.]&rdquo;</p>
+          <p><strong style="color:var(--gold)">PRESENT</strong></p>
+          <p>&ldquo;[2-3 accomplishments most directly relevant to this JD.]&rdquo;</p>
+          <p><strong style="color:var(--gold)">FUTURE</strong></p>
+          <p>&ldquo;[Why this company, why this role, why now.]&rdquo;</p>
+          <p><strong style="color:var(--gold)">OUTSIDE WORK</strong></p>
+          <p>&ldquo;[One short, human line.]&rdquo;</p>
+        </div></div>
+        <div class="gap-box" style="margin-top:12px"><div class="gap-label">After the Pitch</div><div class="prose"><p>&ldquo;Does that give you a good picture, or is there a part you want me to go deeper on?&rdquo;</p></div></div>
+      </div>
+    </div>
+    <div class="section-block" id="sec-walkthrough">
+      <div class="section-header" onclick="toggleSection(this)"><span class="section-num">04</span><span class="section-title">Resume Walkthrough (2 min)</span><span class="section-chevron">&#9660;</span></div>
+      <div class="section-body"><div class="prose"><p style="background:#0d0d1a;border:1px solid var(--border-accent);border-radius:6px;padding:10px 13px;font-size:0.86rem;line-height:1.65">&ldquo;[2-3 sentences per employer, most relevant to this JD.]&rdquo;</p></div></div>
+    </div>
+  </div><!-- /sub-overview-pitch -->
+
+  <!-- SUB: ASK THEM, tiered. Best 3 also go in LIVE.ask. -->
+  <div class="subtab-panel" id="sub-overview-ask">
+    <div class="section-block open" id="sec-ask-them">
+      <div class="section-header" onclick="toggleSection(this)"><span class="section-num">&#9733;</span><span class="section-title">Questions to Ask, By Who's Asking</span><span class="section-chevron">&#9660;</span></div>
+      <div class="section-body">
+        <div class="section-intro">Ask 2 per conversation. Never repeat the same question to two different people on the same day.</div>
+        <div class="ask-tier"><div class="ask-tier-label">Recruiter Level</div></div>
+        <div class="ask-tier"><div class="ask-tier-label">Hiring Manager Level</div></div>
+        <div class="ask-tier"><div class="ask-tier-label">This Interviewer</div></div>
+        <div class="ask-tier"><div class="ask-tier-label">Ask Like a Teammate</div>
+          <div class="section-intro" style="padding-top:0;border-bottom:none;margin-bottom:8px">Phrased as if already on the team: scaling pain, handoffs, first problem to pick up, how new hires ramp.</div>
+        </div>
+        <div class="ask-tier"><div class="ask-tier-label">Peer / Panel Level</div></div>
+        <!-- ASK-BLOCK TEMPLATE:
+        <div class="q-block" id="ask-[tier]-1">
+          <div class="q-header" onclick="toggleQ(this)">
+            <span class="q-num">Q</span>
+            <div class="q-header-text">
+              <span class="q-title-text">&ldquo;[Exact question as it would actually be asked]&rdquo;</span>
+              <div class="study-cue">Ask: [WHO] &middot; [one-line why it lands]</div>
+            </div>
+            <span class="q-chevron">&#9660;</span>
+          </div>
+          <div class="q-body"><div class="prose"><p>[Coaching note.]</p></div></div>
+        </div>
+        -->
+      </div>
+    </div>
+  </div><!-- /sub-overview-ask -->
+
+  <!-- SUB: INTERVIEW TIPS, do not change between roles. -->
+  <div class="subtab-panel" id="sub-overview-tips">
+    <div class="section-block" id="sec-tips">
+      <div class="section-header" onclick="toggleSection(this)"><span class="section-num">&#9733;</span><span class="section-title">Interview Edge: Techniques That Work</span><span class="section-chevron">&#9660;</span></div>
+      <div class="section-body">
+        <div class="section-intro">Mirroring / Labeling / Calibrated Questions / Strategic Silence / Check-Ins.</div>
+        <!-- tip-mirroring, tip-labeling, tip-calibrated, tip-silence, tip-checkins q-blocks go here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- SUB: CLOSING, same text goes in LIVE.close. -->
+  <div class="subtab-panel" id="sub-overview-closing">
+    <div class="section-block" id="sec-closing">
+      <div class="section-header" onclick="toggleSection(this)"><span class="section-num">&#9733;</span><span class="section-title">Closing the Interview Strong</span><span class="section-chevron">&#9660;</span></div>
+      <div class="section-body">
+        <div class="pitch-box" style="margin-top:12px"><div class="prose">
+          <p>&ldquo;[Clear, specific, short. Why this role, clearance/location note if applicable.]&rdquo;</p>
+          <p style="margin-top:10px"><strong style="color:var(--gold)">Then:</strong> &ldquo;What are next steps and what does your timeline look like?&rdquo; Then stop.</p>
+          <p style="color:var(--dim);font-size:0.82rem;margin-top:6px">Strategic silence. Let them answer.</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /tab-overview -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+  TAB: RESUME STORIES, the resume actually submitted, in order,
+  grouped by company. Each bullet quoted word for word in a gold box,
+  with its story directly under it.
+════════════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-resume">
+
+  <!-- COMPANY GROUP TEMPLATE (repeat per employer, resume order):
+  <div class="section-block open" id="sec-resume-[company]">
+    <div class="section-header" onclick="toggleSection(this)"><span class="section-num">01</span><span class="section-title">[Company Name]</span><span class="section-chevron">&#9660;</span></div>
+    <div class="section-body">
+
+      <div class="resume-bullet-group">
+        <div class="resume-bullet">&ldquo;[Exact resume bullet, quoted word for word]&rdquo;</div>
+
+        STORY BLOCK (Block Anatomy):
+        <div class="q-block" id="q-res-[company]-1">
+          <div class="q-header" onclick="toggleQ(this)">
+            <span class="q-num">1</span>
+            <div class="q-header-text">
+              <span class="q-title-text">[Question/cue this story answers] <span class="q-badge gold">[Focus/tip]</span><span class="q-badge red">[Confirm before using]</span></span>
+              <div class="study-cue">[One-line memory hook: the method/number/result. This is the back of the Drill flashcard.]</div>
+            </div>
+            <span class="q-chevron">&#9660;</span>
+          </div>
+          <div class="q-body">
+            <div class="note note-dim">Use when: &ldquo;[Question phrasing(s) that trigger this story]&rdquo;</div>
+            <div class="culture-note">Culture fit: [Real documented value or culture signal. Coaching only. Omit if no honest fit.]</div>
+
+            <div class="same-story-flag" onclick="jumpTo('q-[other-block-id]')"><span class="ssf-icon">&#128257;</span> Same story as &ldquo;[other question]&rdquo;, told in full there.</div>
+
+            <div class="story-head"><span>Main story &middot; [Company]</span></div>
+            <div class="prose">
+              <div class="star-label">Situation</div><p>[Scale/stakes marker, concrete, from the data bank.]</p>
+              <div class="star-label">Task</div><p>[What was owned, specifically.]</p>
+              <div class="star-label">Action</div><p>[Real steps, "I" not "we," tools expanded on first use.]</p>
+              <div class="star-label">Result</div><p>[Metric or concrete outcome.] <strong>[Bold closer: the transferable principle.]</strong></p>
+              <div class="story-source">Source: [Company] &middot; [Data Bank entry ID]</div>
+            </div>
+
+            <div class="prose" style="margin-top:10px">
+              <div class="star-label">Deeper Dive (only if asked)</div>
+              <p><strong>Hardest part:</strong> [...]</p>
+              <p><strong>A hiccup and how I recovered:</strong> [...]</p>
+              <p><strong>What could have gone wrong:</strong> [...]</p>
+              <p><strong>What I'd do differently:</strong> [...]</p>
+            </div>
+
+            <div class="probe-box">
+              <div class="probe-label">If they keep probing</div>
+              <ul>
+                <li><strong>&ldquo;What were the numbers?&rdquo;</strong> <span class="probe-tag confirm">Only say it if true</span><br><span class="probe-cue">&ldquo;[Drafted answer.]&rdquo;</span></li>
+                <li><strong>&ldquo;What would you do differently?&rdquo;</strong> <span class="probe-tag draft">Your judgment</span><br><span class="probe-cue">&ldquo;[Honest answer.]&rdquo;</span></li>
+                <li><strong>&ldquo;[Follow-up that would require a restricted detail]&rdquo;</strong> <span class="probe-tag draft">Your judgment</span><br><span class="probe-cue">&ldquo;[Honest unclassified context.]&rdquo;</span><div class="boundary-line">Restricted, can speak to approach and outcome, not program specifics.</div></li>
+              </ul>
+            </div>
+
+            <div class="fallback-toggle" onclick="toggleFallback(this)"><span>&#128260; Alternate story &middot; [Company]</span><span class="fb-chevron">&#9660;</span></div>
+            <div class="fallback-content">
+              <div class="fallback-label">[Different angle, one short label]</div>
+              <div class="prose">
+                <div class="star-label">Situation</div><p>[...]</p>
+                <div class="star-label">Task</div><p>[...]</p>
+                <div class="star-label">Action</div><p>[...]</p>
+                <div class="star-label">Result</div><p>[Metric.] <strong>[Closer.]</strong></p>
+                <div class="story-source">Source: [Company] &middot; [Data Bank entry ID]</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  -->
+
+</div><!-- /tab-resume -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+  TAB: JD QUESTION STORIES, every JD requirement, responsibility, and
+  preferred qualification, in the JD's own order. Three block variants:
+  FULL story, POINTER (same-story flag), GAP.
+════════════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-jd">
+  <div class="toc">
+    <span class="toc-link" onclick="jumpTo('sec-jd-required')">Required</span>
+    <span class="toc-link" onclick="jumpTo('sec-jd-preferred')">Preferred</span>
+    <span class="toc-link" onclick="jumpTo('sec-jd-resp')">Responsibilities</span>
+  </div>
+
+  <div class="section-block open" id="sec-jd-required">
+    <div class="section-header" onclick="toggleSection(this)"><span class="section-num">01</span><span class="section-title">Required Qualifications</span><span class="section-chevron">&#9660;</span></div>
+    <div class="section-body">
+      <!-- VARIANT A: FULL STORY (ids q-jd-1..., numbered J1...)
+      <div class="resume-bullet-group">
+        <div class="jd-req"><span class="jd-tag required">Required</span>&ldquo;[Exact JD phrase]&rdquo;</div>
+        <div class="q-block" id="q-jd-1">
+          ...same Story block shell as Resume Stories...
+        </div>
+      </div>
+
+      VARIANT B: POINTER
+      <div class="resume-bullet-group">
+        <div class="jd-req"><span class="jd-tag required">Required</span>&ldquo;[Exact JD phrase]&rdquo;</div>
+        <div class="q-block" id="q-jd-2">
+          <div class="q-header" onclick="toggleQ(this)">
+            <span class="q-num">J2</span>
+            <div class="q-header-text">
+              <span class="q-title-text">[Question an interviewer would ask]</span>
+              <div class="study-cue">[Memory hook for the angle on this JD line]</div>
+            </div>
+            <span class="q-chevron">&#9660;</span>
+          </div>
+          <div class="q-body">
+            <div class="culture-note">Culture fit: [...]</div>
+            <div class="same-story-flag" onclick="jumpTo('q-res-[company]-1')"><span class="ssf-icon">&#128257;</span> Same story as &ldquo;[resume story question]&rdquo; &ndash; told in full there.</div>
+            <div class="prose"><p>[The angle of that story that answers THIS JD line.]</p></div>
+            <div class="probe-box">
+              <div class="probe-label">If they keep probing</div>
+              <ul><li><strong>&ldquo;[Follow-up specific to this JD line]&rdquo;</strong> <span class="probe-tag draft">Your judgment</span><br><span class="probe-cue">&ldquo;[Honest answer.]&rdquo;</span></li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      VARIANT C: GAP
+      <div class="resume-bullet-group">
+        <div class="jd-req"><span class="jd-tag required">Required</span>&ldquo;[Exact JD phrase]&rdquo;</div>
+        <div class="q-block" id="q-jd-3">
+          <div class="q-header" onclick="toggleQ(this)">
+            <span class="q-num">J3</span>
+            <div class="q-header-text"><span class="q-title-text">[Question that exposes the gap]</span><div class="study-cue">[The honest gap plus the bridge]</div></div>
+            <span class="q-chevron">&#9660;</span>
+          </div>
+          <div class="q-body">
+            <div class="note note-red">Honest gap. Say it plainly, then bridge. Don't bluff.</div>
+            <div class="story-head"><span>Gap answer</span></div>
+            <div class="prose"><p>[Understanding, then the gap, then the bridge to the closest real thing.]</p></div>
+          </div>
+        </div>
+      </div>
+      -->
+    </div>
+  </div>
+
+  <div class="section-block" id="sec-jd-preferred">
+    <div class="section-header" onclick="toggleSection(this)"><span class="section-num">02</span><span class="section-title">Preferred Qualifications</span><span class="section-chevron">&#9660;</span></div>
+    <div class="section-body">
+      <!-- Same three variants, tag: <span class="jd-tag preferred">Preferred</span>, ids q-jd-p1... -->
+    </div>
+  </div>
+
+  <div class="section-block" id="sec-jd-resp">
+    <div class="section-header" onclick="toggleSection(this)"><span class="section-num">03</span><span class="section-title">Responsibilities</span><span class="section-chevron">&#9660;</span></div>
+    <div class="section-body">
+      <!-- Same three variants, tag: <span class="jd-tag resp">Responsibility</span>, ids q-jd-r1... -->
+    </div>
+  </div>
+
+</div><!-- /tab-jd -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+  TAB: EXTRA STORIES, fixed group order: Core stories (only when no
+  resume was submitted), Focus areas they named [slot], In your intro,
+  Technical work not covered elsewhere, Behavioral by type.
+════════════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-extra">
+
+  <div class="section-block open" id="sec-extra-core">
+    <div class="section-header" onclick="toggleSection(this)"><span class="section-num">00</span><span class="section-title">Core Stories (No Resume Submitted)</span><span class="section-chevron">&#9660;</span></div>
+    <div class="section-body">
+      <!-- Story blocks, ids q-x-core-1... Delete this group when a resume exists. -->
+    </div>
+  </div>
+
+  <div class="section-block open" id="sec-extra-focus">
+    <div class="section-header" onclick="toggleSection(this)"><span class="section-num">01</span><span class="section-title">Focus Areas They Named</span><span class="section-chevron">&#9660;</span></div>
+    <div class="section-body">
+      <!-- Story blocks, ids q-x-focus-1... Delete if not applicable. -->
+    </div>
+  </div>
+
+  <div class="section-block" id="sec-extra-intro">
+    <div class="section-header" onclick="toggleSection(this)"><span class="section-num">02</span><span class="section-title">In Your Intro, Not Covered Elsewhere</span><span class="section-chevron">&#9660;</span></div>
+    <div class="section-body">
+      <!-- Story blocks, ids q-x-intro-1... -->
+    </div>
+  </div>
+
+  <div class="section-block" id="sec-extra-tech">
+    <div class="section-header" onclick="toggleSection(this)"><span class="section-num">03</span><span class="section-title">Technical Work, Not Covered Elsewhere</span><span class="section-chevron">&#9660;</span></div>
+    <div class="section-body">
+      <!-- Story blocks, ids q-x-tech-1... -->
+    </div>
+  </div>
+
+  <div class="section-block" id="sec-extra-behavioral">
+    <div class="section-header" onclick="toggleSection(this)"><span class="section-num">04</span><span class="section-title">Behavioral, By Type</span><span class="section-chevron">&#9660;</span></div>
+    <div class="section-body">
+      <div class="section-intro">Fixed order: strength &middot; weakness &middot; competing priorities &middot; ambiguous environment &middot; influence without authority &middot; customer/stakeholder &middot; results/metrics &middot; hiring/interviewing &middot; learning something new &middot; a real failure &middot; outside of work.</div>
+      <!-- q-x-strength, q-x-weakness, q-x-priorities, q-x-ambiguity, q-x-influence,
+           q-x-customer, q-x-results, q-x-hiring, q-x-learning, q-x-failure,
+           q-x-outside, same Story block shell. -->
+    </div>
+  </div>
+
+</div><!-- /tab-extra -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+  TAB: TECHNICAL KNOWLEDGE, Open-ended block first, then groups built
+  from the JD, then collapsed Fundamentals.
+════════════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-tech">
+
+  <div class="q-block" id="q-tech-open">
+    <div class="q-header" onclick="toggleQ(this)">
+      <span class="q-num">OE</span>
+      <div class="q-header-text">
+        <span class="q-title-text">Open-ended question: close the gap before answering <span class="q-badge gold">Every card</span></span>
+        <div class="study-cue">Ask, frame, outline, stop. Clarify first, then hand it back.</div>
+      </div>
+      <span class="q-chevron">&#9660;</span>
+    </div>
+    <div class="q-body">
+      <div class="note note-dim">Use when: any design, hypothetical, theoretical, or broad behavioral question with no clear scope.</div>
+      <div class="story-head"><span>Direct answer</span></div>
+      <div class="prose">
+        <p><strong>1. Ask first.</strong> 2 to 4 clarifying questions: users, primary goal, constraints, what success looks like. For a broad behavioral question, one scope question: &ldquo;Do you want a specific example or my general approach?&rdquo;</p>
+        <p><strong>2. Frame in one sentence.</strong> Restate the problem and the worst outcome before solving it.</p>
+        <p><strong>3. Outline only.</strong> 3 or 4 points, one line each, 60 to 90 seconds.</p>
+        <p><strong>4. Stop and hand it back.</strong> &ldquo;Where do you want me to go deeper?&rdquo;</p>
+        <p><strong>5. Keep detail in reserve.</strong> Their follow-ups show what they care about.</p>
+        <div class="star-label">Sample clarifying questions for [COMPANY]'s domain</div>
+        <ul>
+          <li>&ldquo;[Who are the users or operators of this system?]&rdquo;</li>
+          <li>&ldquo;[What is the primary goal, and what does success look like?]&rdquo;</li>
+          <li>&ldquo;[What constraints do I have: safety, cost, schedule, regulatory?]&rdquo;</li>
+          <li>&ldquo;[What is the worst failure outcome we need to design against?]&rdquo;</li>
+        </ul>
+        <div class="star-label">Answer length guide</div>
+        <p>Behavioral STAR: 60 to 90 seconds. Design outline: 90 seconds after clarifying. Theoretical: 30 to 45 seconds (answer, one reason, one example, stop).</p>
+        <div class="star-label">Stop line</div>
+        <p>&ldquo;Where do you want me to go deeper?&rdquo;</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toc">
+    <!-- <span class="toc-link" onclick="jumpTo('g-[group]')">[Group label]</span> -->
+  </div>
+
+  <!-- GROUP TEMPLATE (repeat per JD requirement area):
+  <div class="grp" id="g-[group]">
+    <div class="grp-title">[Group label]</div>
+    <div class="grp-quote">&ldquo;[JD phrase(s) this group answers, verbatim]&rdquo;</div>
+
+    <div class="q-block" id="q-tech-1">
+      <div class="q-header" onclick="toggleQ(this)">
+        <span class="q-num">T1</span>
+        <div class="q-header-text">
+          <span class="q-title-text">[Question, phrased how an interviewer would actually ask it]</span>
+          <div class="study-cue">[One-line memory hook]</div>
+        </div>
+        <span class="q-chevron">&#9660;</span>
+      </div>
+      <div class="q-body">
+        <div class="note note-dim">Use when: &ldquo;[JD phrase(s) that trigger this question]&rdquo;</div>
+        <div class="story-head"><span>Direct answer</span></div>
+        <div class="prose"><p>[2-5 sentences, plain-language first.]</p></div>
+        <div class="prose" style="margin-top:10px">
+          <div class="star-label">Deeper Dive (only if asked)</div>
+          <p><strong>Where I've used it:</strong> [...]</p>
+          <p><strong>How it goes wrong:</strong> [...]</p>
+          <p><strong>What I'd check in their domain:</strong> [...]</p>
+        </div>
+        <div class="probe-box">
+          <div class="probe-label">Follow-ups</div>
+          <ul>
+            <li><strong>&ldquo;[Likely follow-up]&rdquo;</strong> <span class="probe-tag draft">Your judgment</span><br><span class="probe-cue">&ldquo;[Honest answer.]&rdquo;</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  -->
+
+  <!-- GAP KNOWLEDGE BLOCK: note-red, story-head "Gap answer". -->
+  <!-- FUNDAMENTALS GROUP: collapsed section-block id="sec-fundamentals", ids q-tech-fund-1... -->
+
+</div><!-- /tab-tech -->
+
+
+<!-- TAB: VALUES, optional slot.
+<div class="tab-panel" id="tab-values">
+  <div class="section-block open" id="sec-values">
+    <div class="section-header" onclick="toggleSection(this)"><span class="section-num">V</span><span class="section-title">[Company] Values: Which Story to Tell</span><span class="section-chevron">&#9660;</span></div>
+    <div class="section-body">
+      <div class="lp-help">Tap a value name for what it means to you, why it matters here, and a quick example. Tap a story chip to jump to it. <b>alt</b> opens the alternate story. Never say the value's name out loud in the actual answer; the story shows it.</div>
+      <div class="lp-grid" id="lp-map">
+        <div class="lp-row" id="lpdef-0">
+          <span class="lp-name" onclick="this.parentElement.classList.toggle('open')">[Value Name]<span class="lp-caret">&#9656;</span></span>
+          <span class="lp-links">
+            <span class="lp-link" onclick="jumpTo('q-res-1')" title="[Story label]"><b>R1</b> [Story label]</span>
+            <span class="lp-link alt" onclick="jumpAlt('q-res-1')" title="Alternate story"><b>alt</b> [Alt story label]</span>
+          </span>
+          <div class="lp-def">
+            <p><b>What it means to me:</b> &ldquo;[Your own framing.]&rdquo;</p>
+            <p><b>Why it matters here:</b> [Tie to this specific JD/company.]</p>
+            <p><b>Quick example:</b> &ldquo;[Short, real example.]&rdquo;</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+-->
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+  TAB: INTEL, 8-10+ cards, researched live at build time.
+════════════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-intel">
+  <div class="section-block open" id="sec-intel">
+    <div class="section-header" onclick="toggleSection(this)"><span class="section-num">06</span><span class="section-title">[Company] / [Program] Intel</span><span class="section-chevron">&#9660;</span></div>
+    <div class="section-body">
+      <div class="intel-grid">
+        <div class="intel-card" id="intel-news" style="grid-column:1/-1;border-color:rgba(255,200,87,0.35);background:rgba(255,200,87,0.05)">
+          <div class="intel-card-title" style="color:var(--gold)">Recent News &amp; Talking Points (researched [DATE])</div>
+          <div class="prose"><p>[2-4 real, dated items, each with a one-line "why mention it" note and a source line.]</p></div>
+        </div>
+        <div class="intel-card" id="intel-team" style="grid-column:1/-1">
+          <div class="intel-card-title">Team &amp; Who You'd Integrate With</div>
+          <div class="prose"><p>[Named interviewers/managers with real background where known.]</p></div>
+        </div>
+        <div class="intel-card" id="intel-org"><div class="intel-card-title">Org Structure</div><div class="prose"><p>[Parent company, division, program hierarchy.]</p></div></div>
+        <div class="intel-card" id="intel-product"><div class="intel-card-title">What [Program / Product] Actually Is</div><div class="prose"><p>[Real facts from documentation.]</p></div></div>
+        <div class="intel-card" id="intel-customer"><div class="intel-card-title">Customer / User Relationship</div><div class="prose"><p>[...]</p></div></div>
+        <div class="intel-card" id="intel-scope"><div class="intel-card-title">Day-to-Day Scope</div><div class="prose"><p>[...]</p></div></div>
+        <div class="intel-card" id="intel-strategy"><div class="intel-card-title">Strategic Context</div><div class="prose"><p>[...]</p></div></div>
+        <div class="intel-card" id="intel-competitors"><div class="intel-card-title">Competitors</div><div class="prose"><p>[Who they compete with, and how this role fits.]</p></div></div>
+        <div class="intel-card" id="intel-diff" style="grid-column:1/-1">
+          <div class="intel-card-title">Core Differentiators for This Role</div>
+          <div class="prose"><p><strong>1.</strong> [...]</p><p><strong>2.</strong> [...]</p><p><strong>3.</strong> [...]</p><p><strong>4.</strong> [...]</p><p><strong>5.</strong> [...]</p></div>
+        </div>
+        <div class="intel-card" id="intel-role"><div class="intel-card-title">What This Role Actually Means</div><div class="prose"><p>[IC vs manager, authority scope.]</p></div></div>
+        <div class="intel-card" id="intel-connect"><div class="intel-card-title">How the Background Connects</div><div class="prose"><p>&ldquo;[The statement that closes the gap.]&rdquo;</p></div></div>
+        <div class="intel-card" id="intel-concepts" style="grid-column:1/-1;border-color:rgba(255,200,87,0.35)">
+          <div class="intel-card-title" style="color:var(--gold)">Key Concepts: Full Reference</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px">
+            <!-- <div class="term-tile" onclick="jumpTo('q-tech-1')"><span style="color:var(--gold);font-weight:600">[CONCEPT]</span><br><span style="color:var(--dim)">[Meaning]. [Application or honest gap note.]</span><span class="term-jump-hint">&rarr; [label]</span></div> -->
+          </div>
+        </div>
+        <div class="intel-card" id="intel-position" style="grid-column:1/-1">
+          <div class="intel-card-title">Positioning Statement</div>
+          <div class="prose"><p>&ldquo;[3-4 sentences. Why applied, why it's not a stretch.]&rdquo;</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /tab-intel -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+  TAB: DRILL, flashcards, built automatically. Nothing to hand-write.
+════════════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-drill">
+  <div class="drill-bar">
+    <select id="drill-deck" class="drill-select" onchange="startDrill()">
+      <option value="big8">Big 8 only</option>
+      <option value="stories">All stories</option>
+      <option value="tech">Technical</option>
+      <option value="all">Everything</option>
+    </select>
+    <span class="mini-btn" onclick="startDrill()">&#128256; Shuffle</span>
+    <label style="font-size:0.78rem;color:var(--dim);display:flex;gap:5px;align-items:center"><input type="checkbox" id="drill-autotimer" checked> auto timer</label>
+    <span class="drill-prog" id="drill-prog"></span>
+  </div>
+  <div class="drill-card" id="drill-card">
+    <div class="drill-src" id="drill-src"></div>
+    <div class="drill-q" id="drill-q"></div>
+    <div class="drill-back" id="drill-back"></div>
+    <div class="b8p-actions" id="drill-actions">
+      <span class="mini-btn" id="drill-flip" onclick="drillFlip()">Flip (Space)</span>
+      <span class="mini-btn red" onclick="drillNext(false)">&larr; Again</span>
+      <span class="mini-btn green" onclick="drillNext(true)">Got it &rarr;</span>
+    </div>
+  </div>
+  <div class="drill-help">Say the answer out loud before you flip. Aim for 60 to 90 seconds. &ldquo;Again&rdquo; puts the card back in the deck; &ldquo;Got it&rdquo; retires it for this round.</div>
+</div><!-- /tab-drill -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+  TAB: POCKET, renders from LIVE. The only thing that prints.
+════════════════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-pocket">
+  <div class="pocket-actions"><span class="mini-btn" onclick="window.print()">&#128424; Print / Save PDF</span></div>
+  <div class="pocket" id="pocket-root"></div>
+</div><!-- /tab-pocket -->
+
+</div><!-- /.main -->
+
+
+<div id="search-results-bar"></div>
+<div id="search-bar">
+  <div class="search-row">
+    <button id="back-btn" class="back-btn" onclick="goBack()">&larr; Back</button>
+    <select id="jump-select" class="jump-select" onchange="if(this.value){jumpTo(this.value);this.selectedIndex=0;}">
+      <option value="">Jump to&hellip;</option>
+      <optgroup label="Live">
+        <option value="live-big8-label">Big 8 stories</option>
+        <option value="live-router-label">Question router</option>
+        <option value="live-notes">Notes</option>
+      </optgroup>
+      <!-- One <optgroup> per tab/subtab, one <option> per block/card/section id, same ids as ANCHOR_MAP. Rebuild this whenever a block is added. -->
+    </select>
+    <input id="search-input" class="search-input" type="text" placeholder="Press / to search: question, keyword, acronym..." autocomplete="off" />
+    <span id="search-clear" class="search-clear" onclick="closeSearch()">&#10005;</span>
+  </div>
+</div>
+
+
+<script>
+/*
+  ══ STEP 0: LIVE DATA ═════════════════════════════════════════════════
+  Drives the Live tab, the Pocket tab, and the Big 8 deck in Drill.
+  Every line here is a compressed version of content that already
+  exists in the card, never new content (INTERVIEW_CARD_SPEC.md: Live Layer).
+
+  anchor   The Overview anchor line, same words.
+  strip    3-5 must-says: comp ask, walk-away, key credential, gap, location.
+  people   Everyone known to be in the room. note = one real rapport
+           line (shared branch, employer, program) or '' if none.
+  big8     Exactly 8 stories (fewer only if the data bank can't honestly
+           support 8). Each one:
+             key   '1'..'8'
+             name  2-5 word story name you'd say to yourself
+             co    employer
+             hook  one line: what kind of question it answers
+             num   the number or concrete result, as you'd say it
+             s     situation, 12 words max
+             a     exactly 3 action beats, 12 words max each, "I" verbs
+             r     result with the number
+             closer  the bold closer, short
+             link  id of the full block it compresses (must exist)
+  router   Question types -> story. story = big8 key (string); alt =
+           backup big8 key; jump = any ANCHOR_MAP id instead of a story.
+  ask      The 3 best questions to ask THIS round's people.
+  close    The closing line plus the next-steps question.
+  pocket   Extra lines only the Pocket card needs: recover (1-2 lines),
+           dont (things never to raise, '' if none), logistics.
+*/
+var LIVE = {
+  anchor: '&ldquo;[THE ANCHOR LINE, same words as Overview.]&rdquo;',
+  strip: [
+    ['Ask', '$[TARGET]K'],
+    ['Walk-away', '$[FLOOR]K'],
+    ['[Credential]', '[Clearance, license, cert, if it gates the role]'],
+    ['Gap', '[Known gap, short]'],
+    ['Location', '[Stance]'],
+  ],
+  people: [
+    { name: '[Interviewer Name]', role: '[Title]', note: '[Real rapport line or empty]' },
+  ],
+  big8: [
+    { key:'1', name:'[Story name]', co:'[Employer]', hook:'[Answers: root cause, failure, test]', num:'[The number]',
+      s:'[Situation, 12 words max]', a:['[I did X]','[I did Y]','[I did Z]'], r:'[Result with number]', closer:'[Closer]', link:'q-tech-open' },
+    { key:'2', name:'[Story name]', co:'[Employer]', hook:'[Answers]', num:'[Number]', s:'[...]', a:['[...]','[...]','[...]'], r:'[...]', closer:'[...]', link:'q-tech-open' },
+    { key:'3', name:'[Story name]', co:'[Employer]', hook:'[Answers]', num:'[Number]', s:'[...]', a:['[...]','[...]','[...]'], r:'[...]', closer:'[...]', link:'q-tech-open' },
+    { key:'4', name:'[Story name]', co:'[Employer]', hook:'[Answers]', num:'[Number]', s:'[...]', a:['[...]','[...]','[...]'], r:'[...]', closer:'[...]', link:'q-tech-open' },
+    { key:'5', name:'[Story name]', co:'[Employer]', hook:'[Answers]', num:'[Number]', s:'[...]', a:['[...]','[...]','[...]'], r:'[...]', closer:'[...]', link:'q-tech-open' },
+    { key:'6', name:'[Story name]', co:'[Employer]', hook:'[Answers]', num:'[Number]', s:'[...]', a:['[...]','[...]','[...]'], r:'[...]', closer:'[...]', link:'q-tech-open' },
+    { key:'7', name:'[Story name]', co:'[Employer]', hook:'[Answers]', num:'[Number]', s:'[...]', a:['[...]','[...]','[...]'], r:'[...]', closer:'[...]', link:'q-tech-open' },
+    { key:'8', name:'[Story name]', co:'[Employer]', hook:'[Answers]', num:'[Number]', s:'[...]', a:['[...]','[...]','[...]'], r:'[...]', closer:'[...]', link:'q-tech-open' },
+  ],
+  /* Router: keep every one of these standard rows; add JD-specific
+     rows after them. Fill story/alt with Big 8 keys. */
+  router: [
+    { q:'Tell me about yourself', jump:'sec-pitch' },
+    { q:'Why us / why this role', jump:'sec-why-them' },
+    { q:'Why are you leaving', jump:'sec-why-leaving' },
+    { q:'Biggest accomplishment', story:'1', alt:'2' },
+    { q:'Root cause / troubleshooting', story:'1', alt:'2' },
+    { q:'A failure or mistake', story:'1', alt:'2' },
+    { q:'Conflict or pushback', story:'1', alt:'2' },
+    { q:'Led without authority', story:'1', alt:'2' },
+    { q:'Tight deadline / priorities', story:'1', alt:'2' },
+    { q:'Ambiguity, no clear answer', story:'1', alt:'2' },
+    { q:'Difficult customer or stakeholder', story:'1', alt:'2' },
+    { q:'Learned something fast', story:'1', alt:'2' },
+    { q:'Improved a process', story:'1', alt:'2' },
+    { q:'Leadership / hiring / mentoring', story:'1', alt:'2' },
+    { q:'Strength / weakness', jump:'sec-extra-behavioral' },
+    { q:'Design or hypothetical', jump:'q-tech-open' },
+    { q:'Comp / salary', jump:'card-comp' },
+  ],
+  ask: [
+    '&ldquo;[Best question for this round]&rdquo;',
+    '&ldquo;[Second]&rdquo;',
+    '&ldquo;[Third]&rdquo;',
+  ],
+  close: '&ldquo;[Closing line.]&rdquo; Then: &ldquo;What are next steps and what does your timeline look like?&rdquo; Then stop.',
+  pocket: {
+    recover: ['&ldquo;Let me take a second to pick the best example for that.&rdquo;', '&ldquo;Is that more about [angle A] or [angle B]?&rdquo;'],
+    dont: '',
+    logistics: '[Where, when, who to ask for, parking, what to bring.]',
+  },
+};
+
+/*
+  ══ STEP 1: SUBTABS CONFIG ════════════════════════════════════════════
+  Overview always has these 5 subtabs. Every other tab is a single
+  flat/grouped scroll. Uncomment 'values' only when the tab is built.
+*/
+var SUBTABS = {
+  'live': [],
+  'overview': [
+    { id: 'summary',  label: '&#128203; Summary' },
+    { id: 'pitch',    label: '&#128483; Pitch' },
+    { id: 'ask',      label: '&#10067; Ask Them' },
+    { id: 'tips',     label: 'Interview Tips' },
+    { id: 'closing',  label: '&#127919; Closing' },
+  ],
+  'resume': [],
+  'jd': [],
+  'extra': [],
+  'tech': [],
+  // 'values': [],
+  'intel': [],
+  'drill': [],
+  'pocket': [],
+};
+
+/*
+  ══ STEP 2: ANCHOR MAP ════════════════════════════════════════════════
+  Map EVERY q-block/card/section id to [main-tab, subtab]. Big 8 tile
+  ids (b8-1..b8-8) are added automatically at load time.
+*/
+var ANCHOR_MAP = {
+  'live-big8-label': ['live',''], 'live-router-label': ['live',''], 'live-notes': ['live',''],
+  'sub-overview-summary': ['overview','summary'],
+  'card-focus': ['overview','summary'], 'card-resume-map': ['overview','summary'],
+  'card-stage': ['overview','summary'], 'card-interviewer': ['overview','summary'],
+  'card-jdmap': ['overview','summary'], 'card-recover': ['overview','summary'],
+  'card-comp': ['overview','summary'],
+  'sec-why-them': ['overview','pitch'], 'sec-why-leaving': ['overview','pitch'],
+  'sec-pitch': ['overview','pitch'], 'sec-walkthrough': ['overview','pitch'],
+  'sec-ask-them': ['overview','ask'],
+  'sec-tips': ['overview','tips'],
+  'sec-closing': ['overview','closing'],
+  'sec-extra-core': ['extra',''], 'sec-extra-focus': ['extra',''], 'sec-extra-intro': ['extra',''],
+  'sec-jd-required': ['jd',''], 'sec-jd-preferred': ['jd',''], 'sec-jd-resp': ['jd',''],
+  'sec-extra-tech': ['extra',''], 'sec-extra-behavioral': ['extra',''],
+  'sec-intel': ['intel',''],
+  'intel-news': ['intel',''], 'intel-team': ['intel',''], 'intel-org': ['intel',''],
+  'intel-product': ['intel',''], 'intel-customer': ['intel',''], 'intel-scope': ['intel',''],
+  'intel-strategy': ['intel',''], 'intel-competitors': ['intel',''], 'intel-diff': ['intel',''],
+  'intel-role': ['intel',''], 'intel-connect': ['intel',''], 'intel-concepts': ['intel',''],
+  'intel-position': ['intel',''],
+  'q-tech-open': ['tech',''],
+  'tab-drill': ['drill',''], 'tab-pocket': ['pocket',''],
+  /* ADD EVERY story/knowledge block, resume company section, grp, and
+     lp-row id you create. */
+};
+
+/*
+  ══ STEP 3: SEARCH INDEX ══════════════════════════════════════════════
+  Minimum 72 entries for a panel-level card, 15-25 tags each. Big 8
+  entries are added automatically at load time from LIVE.big8. These
+  standard entries never change; copy them to every card:
+*/
+var SEARCH_INDEX = [
+  { label: 'Elevator Pitch', sublabel: 'Past present future', id: 'sec-pitch', section: 'Section',
+    tags: ['pitch','opening','tell me about yourself','intro','background','past present future','walk me through your background','career arc','about yourself','elevator pitch'] },
+  { label: 'Why This Role', sublabel: 'Why them', id: 'sec-why-them', section: 'Section',
+    tags: ['why them','why us','why this company','why here','why interested','why this role'] },
+  { label: "Why I'm Leaving", sublabel: 'Forward-looking framing', id: 'sec-why-leaving', section: 'Section',
+    tags: ['why leaving','why leave','current role','why looking','why now','why move'] },
+  { label: 'Questions to Ask Them', sublabel: 'Recruiter / HM / Peer tiers', id: 'sec-ask-them', section: 'Section',
+    tags: ['questions to ask','ask them','do you have questions','what should i ask','recruiter questions','hiring manager questions','peer questions'] },
+  { label: 'Closing the Call', sublabel: 'Last 60 seconds script', id: 'sec-closing', section: 'Section',
+    tags: ['closing','close','last 60 seconds','wrap up','next steps','timeline','end of interview','hard close','before we end'] },
+  { label: 'Resume Map', sublabel: 'Every bullet, defended', id: 'card-resume-map', section: 'Section',
+    tags: ['resume map','bullet map','every bullet','what did i submit','resume bullets'] },
+  { label: 'JD Map', sublabel: 'What you are actually being scored on', id: 'card-jdmap', section: 'Section',
+    tags: ['jd map','scorecard','what are they scoring','requirements map','coverage'] },
+  { label: 'If You Lose Your Place', sublabel: 'Recovery lines', id: 'card-recover', section: 'Section',
+    tags: ['lost','blank','stuck','freeze','recover','what do i say','lose my place'] },
+  { label: 'Open-Ended Question Approach', sublabel: 'Ask, frame, outline, stop', id: 'q-tech-open', section: 'Knowledge',
+    tags: ['open ended','open-ended','design question','hypothetical','clarify','clarifying questions','requirements','ask first','outline','stop','scope','how would you design','tell me about yourself','how do you handle'] },
+  { label: 'Pay Range & Comp Script', sublabel: 'Fit tier / leverage points / verbatim ask', id: 'card-comp', section: 'Section',
+    tags: ['comp','salary','compensation','how much','pay','target','base','what are you looking for','money','range','expectation','logistics','join instructions'] },
+  { label: 'Question Router', sublabel: 'They ask, you tell', id: 'live-router-label', section: 'Live',
+    tags: ['router','which story','what story','live','question type','behavioral','map','they ask'] },
+  { label: 'Live Notes', sublabel: 'Jot during the call, paste for debrief', id: 'live-notes', section: 'Live',
+    tags: ['notes','note','debrief','jot','write down','names'] },
+  { label: 'Drill Mode', sublabel: 'Flashcards, say it out loud', id: 'tab-drill', section: 'Live',
+    tags: ['drill','flashcards','practice','rehearse','memorize','quiz','study'] },
+  { label: 'Pocket Card', sublabel: 'In-person one pager, prints', id: 'tab-pocket', section: 'Live',
+    tags: ['pocket','print','pdf','in person','onsite','one page','cheat sheet','phone'] },
+  /* ADD ALL RESUME-STORY, EXTRA-STORY, TECHNICAL-KNOWLEDGE, VALUES, AND
+     JD-DERIVED ENTRIES. */
+];
+
+var SYN = {
+  /* term -> related terms a plain-language question might use instead.
+     CUSTOMIZE per role/domain. */
+};
+var SECTION_COLORS = { 'Story': '#3ecf8e', 'JD Story': '#ffc857', 'Knowledge': '#9d96ff', 'Fundamentals': '#ffc857', 'Behavioral': '#ff9f9f', 'Intel': '#9d96ff', 'Section': '#a0a0b8', 'Big 8': '#3ecf8e', 'Live': '#3ecf8e' };
+
+/* ── LIVE / DRILL / POCKET ENGINE: do not modify ─────────────────── */
+
+function b8ByKey(k) { for (var i = 0; i < LIVE.big8.length; i++) if (LIVE.big8[i].key === String(k)) return LIVE.big8[i]; return null; }
+function stripTags(h) { var d = document.createElement('div'); d.innerHTML = h; return (d.textContent || '').trim(); }
+
+function renderLive() {
+  document.getElementById('live-anchor').innerHTML = LIVE.anchor;
+  document.getElementById('live-strip').innerHTML = LIVE.strip.map(function(s) { return '<span class="ls-item"><b>' + s[0] + '</b><span>' + s[1] + '</span></span>'; }).join('');
+  document.getElementById('live-people').innerHTML = LIVE.people.map(function(p) {
+    return '<div class="person-chip"><b>' + p.name + '</b> <span class="pc-role">' + p.role + '</span>' + (p.note ? '<span class="pc-note">' + p.note + '</span>' : '') + '</div>';
+  }).join('');
+  document.getElementById('live-big8').innerHTML = LIVE.big8.map(function(b) {
+    return '<div class="b8-tile" id="b8-' + b.key + '" onclick="openB8(\'' + b.key + '\')"><span class="b8-key">' + b.key + '</span><div class="b8-name">' + b.name + '</div><div class="b8-hook">' + b.hook + '</div><div class="b8-num">' + b.num + '</div></div>';
+  }).join('');
+  document.getElementById('live-router').innerHTML = LIVE.router.map(function(r, i) {
+    var to = r.story ? (b8ByKey(r.story) ? r.story + ' &middot; ' + b8ByKey(r.story).name : '') + (r.alt && b8ByKey(r.alt) ? ' <span style="color:var(--dim)">or ' + r.alt + '</span>' : '') : '&rarr; open';
+    return '<div class="router-btn" onclick="routeTo(' + i + ')">' + r.q + '<span class="rt-to">' + to + '</span></div>';
+  }).join('');
+  document.getElementById('live-ask').innerHTML = LIVE.ask.map(function(a) { return '<li>' + a + '</li>'; }).join('');
+  document.getElementById('live-close').innerHTML = LIVE.close;
+}
+
+var openB8Key = null;
+function openB8(k, altKey) {
+  var b = b8ByKey(k); if (!b) return;
+  var panel = document.getElementById('b8-panel');
+  document.querySelectorAll('.b8-tile').forEach(function(t) { t.classList.remove('active'); t.classList.remove('flash'); });
+  if (openB8Key === b.key && panel.classList.contains('visible') && !altKey) { panel.classList.remove('visible'); openB8Key = null; return; }
+  var tile = document.getElementById('b8-' + b.key); if (tile) tile.classList.add('active');
+  if (altKey) { var at = document.getElementById('b8-' + altKey); if (at) at.classList.add('flash'); }
+  panel.innerHTML =
+    '<div class="b8p-head"><span class="b8p-title">' + b.key + '. ' + b.name + '</span><span class="b8p-co">' + b.co + '</span></div>' +
+    '<div class="beat"><span class="beat-k">S</span><div>' + b.s + '</div></div>' +
+    '<div class="beat"><span class="beat-k">A</span><ul>' + b.a.map(function(x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
+    '<div class="beat result"><span class="beat-k">R</span><div>' + b.r + '</div></div>' +
+    '<div class="b8p-closer">' + b.closer + '</div>' +
+    '<div class="b8p-actions"><span class="mini-btn" onclick="jumpTo(\'' + b.link + '\')">Full story + follow-ups &rarr;</span>' +
+    (altKey && b8ByKey(altKey) ? '<span class="mini-btn green" onclick="openB8(\'' + altKey + '\')">Backup: ' + altKey + '. ' + b8ByKey(altKey).name + '</span>' : '') + '</div>';
+  panel.classList.add('visible'); openB8Key = b.key;
+  if (currentMain === 'live') setTimeout(function() { var r = panel.getBoundingClientRect(); if (r.bottom > window.innerHeight - 70 || r.top < 120) panel.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 30);
+}
+function routeTo(i) {
+  var r = LIVE.router[i]; if (!r) return;
+  if (r.story) { openB8Key = null; openB8(r.story, r.alt); }
+  else if (r.jump) jumpTo(r.jump);
+}
+
+/* Notes: kept in this browser only (localStorage), keyed to the card. */
+var NOTES_KEY = 'prepnotes:' + document.title;
+function loadNotes() { var ta = document.getElementById('notes-ta'); try { ta.value = localStorage.getItem(NOTES_KEY) || ''; } catch (e) { document.getElementById('notes-status').textContent = 'not saved (browser blocks storage), copy before closing'; } }
+function saveNotes() { try { localStorage.setItem(NOTES_KEY, document.getElementById('notes-ta').value); document.getElementById('notes-status').textContent = 'saved ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) {} }
+function copyNotes() {
+  var ta = document.getElementById('notes-ta'), txt = ta.value;
+  function done() { document.getElementById('notes-status').textContent = 'copied'; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function() { ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} });
+  else { ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} }
+}
+function clearNotes() { var ta = document.getElementById('notes-ta'); if (!ta.value) return; ta.value = ''; saveNotes(); document.getElementById('notes-status').textContent = 'cleared'; }
+
+/* Timer: counts up. Gold at 60s, red at 90s. */
+var timerStart = 0, timerInt = null;
+function toggleTimer() {
+  var p = document.getElementById('timer-pill');
+  if (timerInt) { clearInterval(timerInt); timerInt = null; p.className = 'timer-pill'; p.innerHTML = '&#9201; Timer'; return; }
+  timerStart = Date.now(); p.className = 'timer-pill running'; p.innerHTML = '&#9201; 0:00';
+  timerInt = setInterval(function() {
+    var s = Math.floor((Date.now() - timerStart) / 1000);
+    p.innerHTML = '&#9201; ' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+    p.className = 'timer-pill running' + (s >= 90 ? ' over' : s >= 60 ? ' warn' : '');
+  }, 250);
+}
+function restartTimer() { if (timerInt) { clearInterval(timerInt); timerInt = null; } toggleTimer(); }
+
+/* Drill: deck built from LIVE.big8 plus every story/knowledge block. */
+var DRILL_ALL = [], drillDeck = [], drillIdx = 0, drillGot = 0, drillTotal = 0;
+function buildDrillPool() {
+  DRILL_ALL = LIVE.big8.map(function(b) {
+    return { kind: 'big8', src: 'Big 8 &middot; ' + b.co, q: b.name + ': ' + stripTags(b.hook),
+      back: '<div class="beat"><span class="beat-k">S</span><div>' + b.s + '</div></div><div class="beat"><span class="beat-k">A</span><ul>' + b.a.map(function(x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div><div class="beat result"><span class="beat-k">R</span><div>' + b.r + '</div></div>',
+      link: b.link };
+  });
+  var groups = [['resume', 'stories', 'Resume story'], ['jd', 'stories', 'JD story'], ['extra', 'stories', 'Extra story'], ['tech', 'tech', 'Technical']];
+  groups.forEach(function(g) {
+    document.querySelectorAll('#tab-' + g[0] + ' .q-block').forEach(function(blk) {
+      var t = blk.querySelector('.q-title-text'); if (!t || !blk.id) return;
+      var c = t.cloneNode(true); c.querySelectorAll('.q-badge').forEach(function(x) { x.remove(); });
+      var q = (c.textContent || '').trim(); if (!q) return;
+      var cue = blk.querySelector('.study-cue');
+      DRILL_ALL.push({ kind: g[1], src: g[2] + ' &middot; ' + (blk.querySelector('.q-num') ? blk.querySelector('.q-num').textContent : ''), q: q,
+        back: '<div class="db-cue">' + (cue ? cue.innerHTML : '') + '</div>', link: blk.id });
+    });
+  });
+}
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function startDrill() {
+  var deck = document.getElementById('drill-deck').value;
+  drillDeck = shuffle(DRILL_ALL.filter(function(c) { return deck === 'all' || c.kind === deck || (deck === 'stories' && c.kind === 'big8'); }).slice());
+  drillIdx = 0; drillGot = 0; drillTotal = drillDeck.length; showDrill();
+}
+function showDrill() {
+  var card = drillDeck[drillIdx];
+  document.getElementById('drill-prog').textContent = drillGot + ' / ' + drillTotal + ' done';
+  if (!card) {
+    document.getElementById('drill-src').innerHTML = ''; document.getElementById('drill-q').innerHTML = '<div class="drill-done">Deck done. ' + drillTotal + ' cards. Shuffle to go again or switch decks.</div>';
+    document.getElementById('drill-back').classList.remove('visible'); document.getElementById('drill-actions').style.display = 'none'; return;
+  }
+  document.getElementById('drill-actions').style.display = '';
+  document.getElementById('drill-src').innerHTML = card.src;
+  document.getElementById('drill-q').textContent = card.q;
+  var back = document.getElementById('drill-back');
+  back.innerHTML = card.back + '<div class="b8p-actions"><span class="mini-btn" onclick="jumpTo(\'' + card.link + '\')">Open full block &rarr;</span></div>';
+  back.classList.remove('visible');
+  if (document.getElementById('drill-autotimer').checked && currentMain === 'drill') restartTimer();
+}
+function drillFlip() { document.getElementById('drill-back').classList.toggle('visible'); }
+function drillNext(got) {
+  var card = drillDeck[drillIdx]; if (!card) return;
+  drillDeck.splice(drillIdx, 1);
+  if (got) drillGot++; else drillDeck.splice(Math.min(drillDeck.length, drillIdx + 3), 0, card);
+  if (drillIdx >= drillDeck.length) drillIdx = 0;
+  showDrill();
+}
+
+/* Pocket: one narrow column from LIVE. Prints alone. */
+function renderPocket() {
+  var h1 = document.querySelector('.header-left h1'), sub = document.querySelector('.header-left .subtitle');
+  var P = LIVE.pocket || {};
+  var html = '<h2>' + (h1 ? h1.innerHTML : '') + '</h2><div class="pk-sub">' + (sub ? sub.innerHTML : '') + '</div>';
+  html += '<section><h3>Open with</h3><div class="pk-anchor">' + LIVE.anchor + '</div></section>';
+  html += '<section><h3>Must-says</h3><div>' + LIVE.strip.map(function(s) { return '<b>' + s[0] + ':</b> ' + s[1]; }).join(' &middot; ') + '</div></section>';
+  html += '<section><h3>People</h3><ul>' + LIVE.people.map(function(p) { return '<li><b>' + p.name + '</b>, ' + p.role + (p.note ? '. <i>' + p.note + '</i>' : '') + '</li>'; }).join('') + '</ul></section>';
+  html += '<section><h3>Big 8</h3><ol>' + LIVE.big8.map(function(b) { return '<li><b>' + b.name + '</b> (' + b.co + ') <span class="pk-num">' + b.num + '</span><br>' + b.hook + '</li>'; }).join('') + '</ol></section>';
+  html += '<section><h3>They ask &rarr; you tell</h3><ul>' + LIVE.router.filter(function(r) { return r.story; }).map(function(r) { return '<li>' + r.q + ': <b>' + r.story + '</b>' + (r.alt ? ' / ' + r.alt : '') + '</li>'; }).join('') + '</ul></section>';
+  html += '<section><h3>Ask them</h3><ul>' + LIVE.ask.map(function(a) { return '<li>' + a + '</li>'; }).join('') + '</ul></section>';
+  html += '<section><h3>Close</h3><div>' + LIVE.close + '</div></section>';
+  if (P.recover && P.recover.length) html += '<section><h3>If you blank</h3><ul>' + P.recover.map(function(x) { return '<li>' + x + '</li>'; }).join('') + '</ul></section>';
+  if (P.dont) html += '<section><h3>Don\'t bring up</h3><div>' + P.dont + '</div></section>';
+  if (P.logistics) html += '<section><h3>Logistics</h3><div>' + P.logistics + '</div></section>';
+  document.getElementById('pocket-root').innerHTML = html;
+}
+
+/* ── NAV + SEARCH ENGINE: do not modify ──────────────────────────── */
+
+var currentMain = 'live', currentSub = {};
+var navStack = [];
+var openBlock = null;
+
+function setOffsets() {
+  var h = document.querySelector('.site-header'), n = document.getElementById('main-tabs'), s = document.getElementById('subtab-nav');
+  var hh = h ? h.offsetHeight : 70, nh = n ? n.offsetHeight : 44, sh = (s && s.classList.contains('visible')) ? s.offsetHeight : 0;
+  var r = document.documentElement.style;
+  r.setProperty('--hdr', hh + 'px'); r.setProperty('--nav', (hh + nh) + 'px'); r.setProperty('--sub', (hh + nh + sh) + 'px');
+}
+window.addEventListener('resize', setOffsets);
+window.addEventListener('load', setOffsets);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(setOffsets);
+
+function buildSubtabs(mainId) {
+  var nav = document.getElementById('subtab-nav'), tabs = SUBTABS[mainId] || [];
+  if (tabs.length <= 1) { nav.innerHTML = ''; nav.classList.remove('visible'); setOffsets(); return; }
+  nav.classList.add('visible');
+  nav.innerHTML = tabs.map(function(t, i) {
+    return '<div class="subtab-btn' + (i === 0 ? ' active' : '') + '" onclick="switchSubTab(\'' + mainId + '\',\'' + t.id + '\')">' + t.label + '</div>';
+  }).join('');
+  setOffsets();
+}
+function showMain(id) {
+  document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+  var pe = document.getElementById('tab-' + id), be = document.querySelector('[data-tab="' + id + '"]');
+  if (pe) pe.classList.add('active'); if (be) be.classList.add('active');
+  currentMain = id; buildSubtabs(id);
+  if (id === 'drill' && !drillDeck.length && !drillTotal) startDrill();
+}
+function switchMainTab(id) {
+  navStack = []; var b = document.getElementById('back-btn'); if (b) b.classList.remove('visible');
+  showMain(id);
+  var subs = SUBTABS[id] || [];
+  if (subs.length) activateSubPanel(id, currentSub[id] || subs[0].id);
+  closeSearch(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function activateSubPanel(mainId, subId) {
+  document.querySelectorAll('#tab-' + mainId + ' .subtab-panel').forEach(function(p) { p.classList.remove('active'); });
+  var t = document.getElementById('sub-' + mainId + '-' + subId); if (t) t.classList.add('active');
+  currentSub[mainId] = subId;
+  var tabs = SUBTABS[mainId] || [];
+  document.querySelectorAll('.subtab-btn').forEach(function(b, i) { b.classList.toggle('active', !!(tabs[i] && tabs[i].id === subId)); });
+}
+function switchSubTab(mainId, subId) { activateSubPanel(mainId, subId); closeSearch(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function toggleSection(h) { h.parentElement.classList.toggle('open'); }
+
+function toggleQ(h) {
+  var blk = h.parentElement;
+  var wasOpen = blk.classList.contains('open');
+  if (openBlock && openBlock !== blk) { openBlock.classList.remove('open'); }
+  if (wasOpen) { blk.classList.remove('open'); openBlock = null; }
+  else { blk.classList.add('open'); openBlock = blk; }
+}
+function toggleFallback(btn) { btn.classList.toggle('open'); var c = btn.nextElementSibling; if (c) c.classList.toggle('visible'); }
+
+function saveHistory() {
+  var first = (SUBTABS[currentMain] && SUBTABS[currentMain][0]) ? SUBTABS[currentMain][0].id : '';
+  navStack.push({ mainId: currentMain, subId: currentSub[currentMain] || first, scrollY: window.scrollY });
+  var b = document.getElementById('back-btn'); if (b) b.classList.add('visible');
+}
+function goBack() {
+  if (!navStack.length) return;
+  var h = navStack.pop();
+  if (!navStack.length) { var b = document.getElementById('back-btn'); if (b) b.classList.remove('visible'); }
+  showMainForBack(h.mainId); if (h.subId) activateSubPanel(h.mainId, h.subId);
+  setTimeout(function() { window.scrollTo({ top: h.scrollY, behavior: 'smooth' }); }, 80);
+}
+function showMainForBack(id) { showMain(id); }
+
+function _jumpToCore(id) {
+  var target = document.getElementById(id); if (!target) return;
+  var route = ANCHOR_MAP[id];
+  if (route) { if (route[0] !== currentMain) showMainForBack(route[0]); if (route[1]) activateSubPanel(route[0], route[1]); }
+  var el = target;
+  while (el) { if (el.classList && el.classList.contains('section-block')) el.classList.add('open'); el = el.parentElement; }
+  if (target.classList.contains('q-block')) { if (openBlock && openBlock !== target) openBlock.classList.remove('open'); target.classList.add('open'); openBlock = target; }
+  if (target.classList.contains('lp-row')) target.classList.add('open');
+  if (target.classList.contains('b8-tile')) { openB8Key = null; openB8(target.id.replace('b8-', '')); }
+  setTimeout(function() { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+  closeSearch();
+}
+function jumpTo(id) { saveHistory(); _jumpToCore(id); }
+
+function jumpAlt(id) {
+  jumpTo(id);
+  var q = document.getElementById(id); if (!q) return;
+  var t = q.querySelector('.fallback-toggle'), c = q.querySelector('.fallback-content');
+  if (t && c && !c.classList.contains('visible')) { t.classList.add('open'); c.classList.add('visible'); }
+  setTimeout(function() { if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250);
+}
+
+document.querySelectorAll('a[href^="#"]').forEach(function(link) {
+  link.addEventListener('click', function(e) { e.preventDefault(); jumpTo(this.getAttribute('href').slice(1)); });
+});
+
+function stem(t) { return t.replace(/(ing|ed|es|s)$/,''); }
+function indexText() {
+  SEARCH_INDEX.forEach(function(e) {
+    var el = document.getElementById(e.id);
+    e.text = el ? (el.innerText || el.textContent || '').toLowerCase() : '';
+  });
+}
+function score(entry, q) {
+  var raw = q.toLowerCase().trim();
+  var STOPW = ['what','if','they','how','do','you','the','a','an','to','of','and','or','in','on','for','me','my','your','about','did','does','is','are','was','when','why','tell','time','with','it','that','this','would'];
+  var terms = raw.split(/\s+/).filter(function(t) { return t.length > 1 && STOPW.indexOf(t) < 0; });
+  if (!terms.length) terms = raw.split(/\s+/);
+  var s = 0, hits = 0;
+  terms.forEach(function(t) {
+    var variants = [t, stem(t)].concat(SYN[t] || SYN[stem(t)] || []);
+    var best = 0;
+    variants.forEach(function(v) {
+      var sc = 0;
+      if (entry.tags.some(function(tag) { return tag === v; })) sc = 30;
+      else if (entry.tags.some(function(tag) { return tag.indexOf(v) === 0; })) sc = 20;
+      else if (entry.tags.some(function(tag) { return tag.indexOf(v) > -1; })) sc = 12;
+      else if (entry.label.toLowerCase().indexOf(v) > -1) sc = 10;
+      else if (entry.text && entry.text.indexOf(v) > -1) sc = 5;
+      if (v !== t) sc = Math.round(sc * 0.7);
+      if (sc > best) best = sc;
+    });
+    if (best) hits++;
+    s += best;
+  });
+  if (terms.length > 1 && hits === terms.length) s += 15;
+  if (raw.length > 3) {
+    if (entry.label.toLowerCase().indexOf(raw) > -1) s += 20;
+    if (entry.tags.some(function(tag) { return tag.indexOf(raw) > -1; })) s += 15;
+    if (entry.text && entry.text.indexOf(raw) > -1) s += 12;
+  }
+  return s;
+}
+function snippet(entry, q) {
+  if (!entry.text) return entry.sublabel;
+  var terms = q.toLowerCase().trim().split(/\s+/);
+  var pos = entry.text.indexOf(q.toLowerCase().trim());
+  for (var i = 0; pos < 0 && i < terms.length; i++) if (terms[i].length > 2) pos = entry.text.indexOf(stem(terms[i]));
+  if (pos < 0) return entry.sublabel;
+  var st = Math.max(0, pos - 40), s = entry.text.substr(st, 120).replace(/\s+/g, ' ');
+  return (st > 0 ? '…' : '') + s + '…';
+}
+
+var searchInput = document.getElementById('search-input');
+var searchResults = document.getElementById('search-results-bar');
+var searchClear = document.getElementById('search-clear');
+
+function runSearch(q) {
+  if (!q || q.trim().length < 2) { searchResults.classList.remove('visible'); searchClear.classList.remove('visible'); return; }
+  searchClear.classList.add('visible');
+  var scored = SEARCH_INDEX.map(function(e) { var c = {}; for (var k in e) c[k] = e[k]; c.s = score(e, q); return c; })
+    .filter(function(e) { return e.s > 0; }).sort(function(a, b) { return b.s - a.s; }).slice(0, 8);
+  if (!scored.length) { searchResults.innerHTML = '<div class="search-no-results">No matches. Try different keywords.</div>'; searchResults.classList.add('visible'); return; }
+  searchResults.innerHTML = scored.map(function(e) {
+    return '<div class="search-result" onclick="jumpTo(\'' + e.id + '\')"><span class="sr-tag" style="color:' + (SECTION_COLORS[e.section] || '#a0a0b8') + '">' + e.section + '</span><span class="sr-label">' + e.label + '</span><span class="sr-sub">' + snippet(e, q) + '</span></div>';
+  }).join('');
+  searchResults.classList.add('visible');
+}
+function closeSearch() { searchResults.classList.remove('visible'); searchInput.value = ''; searchClear.classList.remove('visible'); searchInput.blur(); }
+searchInput.addEventListener('input', function() { runSearch(searchInput.value); });
+searchInput.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeSearch();
+  if (e.key === 'Enter') { var f = searchResults.querySelector('.search-result'); if (f) f.click(); }
+});
+document.addEventListener('keydown', function(e) {
+  var ae = document.activeElement, tag = ae && ae.tagName;
+  var isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ae && ae.isContentEditable);
+  if (e.key === '/' && !isTyping) { e.preventDefault(); searchInput.focus(); return; }
+  if (e.key === 'Escape') { closeSearch(); if (ae && ae.blur) ae.blur(); return; }
+  if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 't' || e.key === 'T') { toggleTimer(); return; }
+  if (currentMain === 'live' && /^[1-8]$/.test(e.key)) { openB8(e.key); return; }
+  if (currentMain === 'drill') {
+    if (e.key === ' ') { e.preventDefault(); drillFlip(); return; }
+    if (e.key === 'ArrowRight') { drillNext(true); return; }
+    if (e.key === 'ArrowLeft') { drillNext(false); return; }
+  }
+  if (e.key === 'Backspace' && navStack.length) { e.preventDefault(); goBack(); }
+});
+document.addEventListener('click', function(e) { if (!e.target.closest('#search-bar') && !e.target.closest('#search-results-bar')) searchResults.classList.remove('visible'); });
+
+/* Load: render Live and Pocket from LIVE, register Big 8 tiles in
+   ANCHOR_MAP and SEARCH_INDEX, build the Drill pool, restore notes. */
+renderLive(); renderPocket();
+LIVE.big8.forEach(function(b) {
+  ANCHOR_MAP['b8-' + b.key] = ['live', ''];
+  SEARCH_INDEX.push({ label: b.key + '. ' + stripTags(b.name), sublabel: stripTags(b.hook), id: 'b8-' + b.key, section: 'Big 8',
+    tags: [stripTags(b.name).toLowerCase(), stripTags(b.co).toLowerCase(), stripTags(b.hook).toLowerCase(), 'big 8', 'story ' + b.key] });
+});
+buildDrillPool(); loadNotes();
+document.getElementById('notes-ta').addEventListener('input', saveNotes);
+buildSubtabs('live'); setOffsets(); indexText();
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+════════════════════════════════════════════════════════════════════════════
+STARTING A NEW ROLE (first interview round)
+════════════════════════════════════════════════════════════════════════════
+
+Before sending this message, in the same chat, attach/paste:
+  1. The job description (full text, not just a link)
+  2. The resume you actually submitted for this specific role
+  3. Any recruiter or hiring-manager email content you already have (optional)
+  4. Your walk-away number for this role, if you have one (optional, Claude will ask if not)
+
+Then send exactly this, filled in:
+
+--------------------------------------------------------------------------------
+Build me a Round 1 prep card for [Company], [Role Title].
+--------------------------------------------------------------------------------
+
+Claude will build the Resume Map and JD Map, give every submitted resume bullet a defending
+story, give every JD requirement and preferred qualification a story or an honest gap answer,
+build the Live layer (Live tab with the Big 8 and question router, Drill flashcards, Pocket
+card), and ship the card's Story Sheet companion file (PDF + HTML) alongside it.
+
+
+════════════════════════════════════════════════════════════════════════════
+USING THE CARD
+════════════════════════════════════════════════════════════════════════════
+
+  Night before:   Drill tab, "Big 8 only" deck, out loud, until every card is "Got it."
+                  Then "All stories" once.
+  Video call:     Live tab open. 1-8 opens a story, the router grid maps a question to a
+                  story, T runs the answer timer. Jot notes in the Notes box.
+  In person:      Pocket tab on your phone, or print it (Print button / Ctrl+P, one sheet).
+                  Read it in the parking lot, then put it away.
+
+
+════════════════════════════════════════════════════════════════════════════
+AFTER AN INTERVIEW ROUND HAPPENS
+════════════════════════════════════════════════════════════════════════════
+
+First, tell Claude (pasting the Live tab's Notes box covers most of this):
+  - What was actually asked (as close to verbatim as you can recall)
+  - What landed well and what didn't
+  - Any new intel: interviewer names/titles, process details, timeline,
+    next-round format
+  - Anything unusual about the round format (case study, live coding,
+    whiteboard system design, work-sample walkthrough) that might call for a
+    round-specific extra, see INTERVIEW_CARD_SPEC.md's Chat-Specific Extras section.
+    Extras built for one round apply only to that round's card.
+
+Then send exactly this, filled in:
+
+--------------------------------------------------------------------------------
+Update the card for Round [N] with [interviewer name(s)].
+--------------------------------------------------------------------------------
+
+Claude will re-audit per the spec's Debrief and Re-Encode Loop, rebuild the Live layer for the
+new round's people (re-ranking the Big 8 for who's in the room), and rebuild the Story Sheet if
+Resume Stories, JD Question Stories, or Extra Stories content changed.
+
+
+════════════════════════════════════════════════════════════════════════════
+IF THE NEXT ROUND IS A MULTI-PERSON ONSITE / PANEL DAY
+════════════════════════════════════════════════════════════════════════════
+
+Include the schedule (who you're meeting, in what order, and for how long) when you send the
+update message above. If you don't know who you'll meet, say so. Claude will add a short
+"Round-Specific" group inside Technical Knowledge organized by that schedule, and build the
+Pocket card around the day: everyone in schedule order with a one-line cue each, plus logistics.

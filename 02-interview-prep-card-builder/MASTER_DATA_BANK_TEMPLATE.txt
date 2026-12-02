@@ -1,0 +1,180 @@
+================================================================================
+[YOUR NAME] - MASTER DATA BANK
+The only source of truth for every interview prep card. If it isn't in here,
+it doesn't go in a card.
+================================================================================
+
+HOW TO FILL THIS IN
+* Write down only things you can talk about in detail in a live interview.
+  If you couldn't answer two follow-up questions about it, leave it out.
+* Every accomplishment gets an ID (e.g. ACME-1, ACME-2). Cards cite these IDs
+  in each story's source line, so you can always trace a claim back here.
+* Use real numbers when you have them. When you don't, describe the scope
+  instead (how many teams, how long it had been broken, what would have
+  happened if nobody fixed it). Never estimate a number you can't defend.
+* Approximate numbers are fine if you say so ("about 150"). Pick one version
+  of each number and use it everywhere.
+* Add to this file every time a round surfaces a new detail you confirmed.
+
+================================================================================
+SECTOR TRANSLATION TABLE
+(Only needed if your background uses terms that don't travel to the sectors
+you're targeting. Cards apply it automatically on "Outside" builds. See
+INTERVIEW_CARD_SPEC.md's Sector-Coded Language Rule. Delete this section if you don't need it.)
+================================================================================
+
+Insider term                         ->  Translated term
+[Internal program or product name]   ->  [Plain description, e.g. "enterprise data platform"]
+[Industry acronym]                   ->  [Plain-language equivalent]
+[Agency / regulator name]            ->  [Generic, e.g. "regulatory authority"]
+[Restricted environment reference]   ->  [Generic, e.g. "restricted-access environment"]
+[Partner organization names]         ->  [Generic, e.g. "cross-organizational partners"]
+
+Examples of the idea (replace with your own):
+Patient cohort (healthcare)          ->  User segment
+Fleet readiness (military)           ->  Asset uptime / availability
+Audit finding (finance)              ->  Control gap
+
+================================================================================
+QUICK-REFERENCE: VALUE-DRIVER INDEX
+(Navigation only. Groups existing accomplishment IDs by what kind of value
+they prove, so the right story surfaces fast for a given JD. An ID can sit in
+more than one group. Never add an accomplishment here that isn't below.)
+================================================================================
+
+COST / EFFICIENCY:          [IDs]
+SCALING / HIRING / PEOPLE:  [IDs]
+OPERATIONS / RAPID RESPONSE:[IDs]
+RISK / COMPLIANCE / QUALITY:[IDs]
+TECHNICAL DEPTH:            [IDs]
+CROSS-ORG / STAKEHOLDERS:   [IDs]
+
+================================================================================
+PART 1: SKILLS
+Every skill listed here must be backed by an accomplishment ID, coursework, or
+a certification. List the backing in parentheses.
+================================================================================
+
+SOFT SKILLS
+* [Influence without authority] ([IDs])
+* [Conflict resolution] ([IDs])
+* [Decision-making under ambiguity] ([IDs])
+* [Mentoring and developing people] ([IDs])
+
+HARD SKILLS / TOOLS
+* [Skill or tool] ([IDs, course, or cert])
+* [Skill or tool] ([IDs, course, or cert])
+
+IN PROGRESS / LEARNING (say so honestly if asked; never claim mastery)
+* [Skill] (ramping since [month/year], [context])
+
+KNOWN GAPS YOU'VE CHOSEN NOT TO FILL
+(Cards name these plainly as gaps instead of working around them.)
+* [e.g. a certification you're not pursuing]
+
+================================================================================
+PART 2: ACCOMPLISHMENTS BY EMPLOYER
+Most recent first. One entry per real accomplishment.
+================================================================================
+
+[EMPLOYER NAME] ([Mon YYYY] - [Mon YYYY or Present])
+Title: [Your title]
+
+CONTEXT (reference only, not a story on its own):
+[What the company/program is, its scale, who you worked with. Helps cards
+frame scale honestly without claiming the whole program's numbers as yours.]
+
+* [ID]-1: [What the problem was, with a scale or stakes marker]. [What you
+  specifically did, in first person, with real tools and steps]. [The result,
+  with the number or concrete before-and-after].
+
+* [ID]-2: [...]
+
+* [ID]-3: [...]
+
+(Repeat the block for every employer.)
+
+================================================================================
+AWARDS AND RECOGNITION
+(Reference for stories. Quote the award's own wording as the award's wording;
+don't turn its vague phrases into specific numbers.)
+================================================================================
+
+[Award name] -- [Month YYYY]
+Issued by: [Who]
+[What it recognized, in the award's own words or a close summary.]
+Ties to: [IDs]
+
+================================================================================
+EDUCATION AND CERTIFICATIONS
+================================================================================
+
+[Degree], [Major], [School] -- [Year or In Progress]
+[Certification], [Issuer] -- [Date or expiry]
+
+Relevant coursework (optional, for technical credibility):
+* [Course] -- [one line on what it covered]
+
+================================================================================
+SIDE PROJECTS (PERSONAL, NOT PROFESSIONAL EXPERIENCE)
+Cards only bring these up when a question is directly about side projects or
+learning on your own, framed as personal work. Never used as an employer story.
+================================================================================
+
+* SV-1: [What you built, why, what you learned. Be honest about what tools or
+  AI did versus what you did.]
+
+================================================================================
+INTERVIEW DETAIL ADDENDUM
+The depth behind your numbers. Not stories on their own; this is what cards
+pull from for deeper dives and follow-up answers.
+================================================================================
+
+--- DRILL-DOWN DETAIL BEHIND KEY NUMBERS ---
+
+[ID] ([the headline number]):
+* Where the number came from: [your own count, a report, a manager's figure]
+* How it actually worked: [the mechanism, step by step]
+* A specific example: [one concrete instance you can describe]
+* What went wrong along the way, and how you recovered: [...]
+
+--- A REAL FAILURE AND WHAT YOU CHANGED ---
+* Situation: [...]
+* The mistake: [...]
+* What it cost: [...]
+* What you changed: [...]
+* How it ended: [...]
+
+--- WHY EACH MOVE ---
+(Factual and short. Never negative about a past employer.)
+* [Employer]: [Real reason you left or the role ended.]
+* [Employer]: [...]
+* Current: [Why you're looking now.]
+
+--- HOW YOU HIRE / DEVELOP PEOPLE (if relevant) ---
+* [What you screen for, a person you developed and how it turned out]
+
+================================================================================
+OFF THE CLOCK (PERSONAL, REFERENCE ONLY)
+Used for "what do you do outside work" and culture-fit questions. One sentence
+max in an answer, and only when it connects to the company.
+================================================================================
+
+* [Hobby / interest]
+* [Volunteer work or cause]
+
+================================================================================
+QUICK ANSWER CARDS (optional)
+Short versions of the questions you get every time.
+================================================================================
+
+"Tell me about yourself" (60 seconds):
+* [Past: one line with one number]
+* [Present: two accomplishments most people ask about]
+* [Close: what you want next]
+
+"Tell me about a time you disagreed / pushed back":
+* Use [ID]. Short version: [...]
+
+"What makes you different?":
+* [One plain line, backed by one number]

@@ -1,0 +1,53 @@
+EXAMPLE SKELETON FORMAT -- STRUCTURE AND FORMATTING REFERENCE ONLY. DO NOT USE THIS TEXT AS RESUME CONTENT. CONTENT ALWAYS COMES FROM YOUR DATA BANK PER THE MANIFESTO.
+Layout is a single column, one page, Calibri 10pt, US Letter, 0.5 in margins. No tables, text boxes, images, or Word headers/footers (ATS safe). Output as .docx.
+[TAB] means one real tab character to a right-aligned tab stop. Never type spaces, and never put a tab before the left-side text.
+
+[YOUR FULL NAME, bold 16pt] [TAB] [City, ST]
+[Phone] | [Email] | [LinkedIn URL] | [Portfolio URL, optional] | [Credential, short form, only if one gates your target roles]
+
+SKILLS   (14pt, bold, caps, bottom border; no Professional Summary section above it by default)
+[Category 1, bold]: [Keyword], [Keyword], [Keyword], [Keyword]
+[Category 2, bold]: [Keyword], [Keyword], [Keyword], [Keyword]
+[Category 3, bold]: [Keyword], [Keyword], [Keyword], [Keyword]
+[Category 4, bold]: [Keyword], [Keyword], [Keyword], [Keyword]
+(4 categories x 4 keywords, each category on exactly one line, each backed by a real bullet below)
+
+PROFESSIONAL EXPERIENCE
+
+[EMPLOYER 1, bold, caps]
+[Title, bold] [TAB] [Mon YYYY - Present]
+(employment type is never printed)
+ ●  [Bullet 1 of 4, strongest, may run 2 lines. Outcome first, then action, then context. Real metric, not bold.]
+ ●  [Bullet 2 of 4, may run 2 lines in the current role]
+ ●  [Bullet 3 of 4, exactly 1 line]
+ ●  [Bullet 4 of 4, exactly 1 line]
+
+[EMPLOYER 2, bold, caps]
+[Title, bold] [TAB] [Mon YYYY - Mon YYYY]
+ ●  [Bullet 1 of 3, strongest, may run 2 lines]
+ ●  [Bullet 2 of 3, exactly 1 line]
+ ●  [Bullet 3 of 3, exactly 1 line]
+
+[EMPLOYER 3, bold, caps]
+[Title, bold] [TAB] [Mon YYYY - Mon YYYY]
+ ●  [Bullet 1 of 2 (a role that ended 3 to 5 years ago), strongest first]
+ ●  [Bullet 2 of 2, exactly 1 line]
+
+[EMPLOYER 4, bold, caps]
+[Title, bold] [TAB] [Mon YYYY - Mon YYYY]
+ ●  [Bullet 1 of 1 (a role that ended 5+ years ago)]
+
+EDUCATION
+[Degree name, bold] ([Abbrev.]), [Major], [School], [City, ST] [TAB] [Year or In Progress]
+
+CERTIFICATIONS
+[Credential name, bold], [Issuing body] [TAB] [Date or status]
+
+PROJECTS   (optional, one line only)
+[Project name, bold], [one-line truthful description] [TAB] [Mon YYYY]
+
+----------------------------------------------------------------------------------------------
+BULLET COUNTS (recency-weighted, recompute at build time): current role 4; ended 1-3 years ago 3; ended 3-5 years ago 2; ended 5+ years ago 1.
+BLOCK SHAPE: current role 2-line, 2-line, 1-line, 1-line. Every other role: 2-line, then 1-line bullets. A 2-line bullet never sits below a 1-line bullet.
+SPACING (twips): before section header 160; after header 80; between Skills lines 40; employer to title 0; title to first bullet 40; between bullets 80; after block 240; between Education entries 100.
+BULLET: filled circle, indent left 720, hanging 360. Single line spacing (240). No em dashes. No pipes except on the contact line.
